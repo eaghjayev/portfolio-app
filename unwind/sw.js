@@ -1,7 +1,7 @@
 // Offline support for Unwind. Pages and scripts come from the network first (so updates show at once)
 // and fall back to the saved copy when offline. Bump VERSION when you change any file.
-const VERSION = 'unwind-v4';
-const FILES = ['./', './index.html', './boss.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
+const VERSION = 'unwind-v5';
+const FILES = ['./', './index.html', './boss.js', './toys/pop.js', './toys/spin.js', './toys/wrap.js', './toys/board.js', './toys/breathe.js', './toys/squishy.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

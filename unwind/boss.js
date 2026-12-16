@@ -2,7 +2,7 @@
    Face mesh (468 points with depth) + person segmentation from vladmandic/human (MIT). */
 (() => {
   'use strict';
-  const { $, sfx, tone, noise, haptic, screens, prefs } = window.UNWIND;
+  const { $, sfx, tone, noise, haptic, screens, prefs, store } = window.UNWIND;
   const TW = 512, TH = 640, GX = 48, GY = 60, NV = (GX + 1) * (GY + 1);
   let boss = null, mode = 'intro';
 
@@ -207,28 +207,87 @@
     return finishBoss(tex, rig, depthGrid(rig, null, null), sample);
   }
 
-  /* sample boss, drawn here so nobody real is needed to try it */
-  function sampleBoss() {
-    const c = document.createElement('canvas'); c.width = TW; c.height = TH; const x = c.getContext('2d');
-    x.fillStyle = '#E3AE8A'; x.fillRect(206, 520, 100, 120);
-    x.fillStyle = '#8E8E96';
-    x.beginPath(); x.ellipse(256 - 168, 290, 52, 90, 0, 0, 7); x.ellipse(256 + 168, 290, 52, 90, 0, 0, 7); x.fill();
-    x.fillStyle = '#E8B48F'; x.beginPath(); x.ellipse(256 - 190, 370, 30, 50, 0, 0, 7); x.ellipse(256 + 190, 370, 30, 50, 0, 0, 7); x.fill();
-    const g = x.createRadialGradient(220, 280, 20, 256, 360, 280); g.addColorStop(0, '#F8D6BA'); g.addColorStop(1, '#E3AE8A');
-    x.fillStyle = g; x.beginPath(); x.ellipse(256, 360, 190, 250, 0, 0, 7); x.fill();
-    x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.ellipse(200, 170, 60, 30, -0.4, 0, 7); x.fill();
-    x.fillStyle = '#3B3B44';
-    for (const s of [-1, 1]) { x.save(); x.translate(256 + s * 76, 300); x.rotate(s * 0.18); x.beginPath(); x.roundRect(-44, -9, 88, 18, 9); x.fill(); x.restore(); }
-    for (const s of [-1, 1]) {
-      x.fillStyle = '#fff'; x.beginPath(); x.ellipse(256 + s * 76, 345, 30, 20, 0, 0, 7); x.fill();
-      x.fillStyle = '#2A2A33'; x.beginPath(); x.arc(256 + s * 76 - s * 4, 347, 11, 0, 7); x.fill();
-      x.strokeStyle = '#2A2A33'; x.lineWidth = 7; x.beginPath(); x.roundRect(256 + s * 76 - 52, 345 - 36, 104, 72, 18); x.stroke();
-    }
-    x.beginPath(); x.moveTo(256 - 24, 340); x.quadraticCurveTo(256, 328, 256 + 24, 340); x.stroke();
-    x.fillStyle = '#D99B78'; x.beginPath(); x.ellipse(256, 410, 26, 34, 0, 0, 7); x.fill();
-    x.fillStyle = '#5A5560'; x.beginPath(); x.ellipse(226, 458, 42, 17, 0.15, 0, 7); x.ellipse(286, 458, 42, 17, -0.15, 0, 7); x.fill();
-    x.strokeStyle = '#8B3A3A'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(222, 494); x.quadraticCurveTo(256, 484, 290, 494); x.stroke();
-    return buildFromDots(c, { u: 180 / TW, v: 345 / TH }, { u: 332 / TW, v: 345 / TH }, { u: 256 / TW, v: 492 / TH }, true);
+  /* cartoon bosses: fictional, drawn here, fully animated by the same 3D engine */
+  const ell = (x, cx, cy, rx, ry, col, rot) => { x.fillStyle = col; x.beginPath(); x.ellipse(cx, cy, rx, ry, rot || 0, 0, 7); x.fill(); };
+  const eyes = (x, y, dx, w, h, pr, iris) => { for (const s of [-1, 1]) { ell(x, 256 + s * dx, y, w, h, '#fff'); ell(x, 256 + s * dx - s * 3, y + 2, pr, pr, iris || '#2A2A33'); ell(x, 256 + s * dx - s * 3 - 3, y - 2, pr * 0.3, pr * 0.3, '#fff'); } };
+  const neck = (x, col) => { x.fillStyle = col; x.fillRect(206, 520, 100, 120); };
+  const CARTOONS = [
+    { id: 'deadline', name: 'Mr. Deadline', line: 'Wants it by EOD', voice: 0.85, outfit: { jacket: '#2D3A5C', shirt: '#fff', tie: '#C8323C' }, eyes: [[180, 345], [332, 345]], mouth: [256, 492],
+      draw(x) {
+        neck(x, '#E3AE8A');
+        x.fillStyle = '#8E8E96'; x.beginPath(); x.ellipse(88, 290, 52, 90, 0, 0, 7); x.ellipse(424, 290, 52, 90, 0, 0, 7); x.fill();
+        ell(x, 66, 370, 30, 50, '#E8B48F'); ell(x, 446, 370, 30, 50, '#E8B48F');
+        const g = x.createRadialGradient(220, 280, 20, 256, 360, 280); g.addColorStop(0, '#F8D6BA'); g.addColorStop(1, '#E3AE8A'); ell(x, 256, 360, 190, 250, g);
+        ell(x, 200, 170, 60, 30, 'rgba(255,255,255,.35)', -0.4);
+        x.fillStyle = '#3B3B44'; for (const s of [-1, 1]) { x.save(); x.translate(256 + s * 76, 300); x.rotate(s * 0.18); x.beginPath(); x.roundRect(-44, -9, 88, 18, 9); x.fill(); x.restore(); }
+        eyes(x, 345, 76, 30, 20, 11);
+        x.strokeStyle = '#2A2A33'; x.lineWidth = 7; for (const s of [-1, 1]) { x.beginPath(); x.roundRect(256 + s * 76 - 52, 309, 104, 72, 18); x.stroke(); }
+        x.beginPath(); x.moveTo(232, 340); x.quadraticCurveTo(256, 328, 280, 340); x.stroke();
+        ell(x, 256, 410, 26, 34, '#D99B78');
+        x.fillStyle = '#5A5560'; x.beginPath(); x.ellipse(226, 458, 42, 17, 0.15, 0, 7); x.ellipse(286, 458, 42, 17, -0.15, 0, 7); x.fill();
+        x.strokeStyle = '#8B3A3A'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(222, 494); x.quadraticCurveTo(256, 484, 290, 494); x.stroke();
+      } },
+    { id: 'urgent', name: 'Ms. Urgent', line: 'Everything is a priority', voice: 1.3, outfit: { jacket: '#7A2E4A', shirt: '#F6E7EA', pearls: true }, eyes: [[184, 345], [328, 345]], mouth: [256, 472],
+      draw(x) {
+        neck(x, '#EBBC98');
+        ell(x, 256, 330, 222, 280, '#3B2622'); ell(x, 256, 96, 74, 66, '#3B2622');
+        ell(x, 72, 385, 26, 44, '#EBBC98'); ell(x, 440, 385, 26, 44, '#EBBC98');
+        ell(x, 72, 430, 9, 9, '#E8B21C'); ell(x, 440, 430, 9, 9, '#E8B21C');
+        const g = x.createRadialGradient(225, 300, 20, 256, 370, 270); g.addColorStop(0, '#FBDCC4'); g.addColorStop(1, '#EBBC98'); ell(x, 256, 372, 182, 238, g);
+        x.fillStyle = '#3B2622'; x.beginPath(); x.moveTo(70, 330); x.quadraticCurveTo(90, 150, 256, 140); x.quadraticCurveTo(420, 150, 442, 330); x.quadraticCurveTo(400, 210, 300, 205); x.quadraticCurveTo(200, 250, 110, 250); x.quadraticCurveTo(80, 280, 70, 330); x.fill();
+        x.strokeStyle = '#2B1A17'; x.lineWidth = 7; x.lineCap = 'round'; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(256 + s * 38, 308); x.quadraticCurveTo(256 + s * 72, 290, 256 + s * 108, 304); x.stroke(); }
+        eyes(x, 345, 72, 29, 19, 12, '#4A2E1E');
+        x.lineWidth = 4; for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(256 + s * (90 + k * 8), 330 - k * 2); x.lineTo(256 + s * (96 + k * 10), 318 - k * 4); x.stroke(); }
+        x.strokeStyle = '#D99577'; x.lineWidth = 5; x.beginPath(); x.moveTo(256, 380); x.quadraticCurveTo(268, 420, 250, 428); x.stroke();
+        ell(x, 180, 420, 30, 16, 'rgba(240,110,130,.28)'); ell(x, 332, 420, 30, 16, 'rgba(240,110,130,.28)');
+        x.fillStyle = '#C8323C'; x.beginPath(); x.moveTo(212, 470); x.quadraticCurveTo(234, 452, 256, 462); x.quadraticCurveTo(278, 452, 300, 470); x.quadraticCurveTo(256, 500, 212, 470); x.fill();
+        x.strokeStyle = '#8E1B24'; x.lineWidth = 3; x.beginPath(); x.moveTo(214, 470); x.quadraticCurveTo(256, 476, 298, 470); x.stroke();
+      } },
+    { id: 'steve', name: 'Startup Steve', line: "Let's pivot. Again.", voice: 1.05, outfit: { jacket: '#5B6475', hoodie: true }, eyes: [[184, 340], [328, 340]], mouth: [256, 482],
+      draw(x) {
+        neck(x, '#E2AF88');
+        ell(x, 70, 375, 26, 46, '#E2AF88'); ell(x, 442, 375, 26, 46, '#E2AF88');
+        const g = x.createRadialGradient(225, 300, 20, 256, 370, 270); g.addColorStop(0, '#F5CFAE'); g.addColorStop(1, '#E2AF88'); ell(x, 256, 368, 182, 242, g);
+        x.save(); x.beginPath(); x.ellipse(256, 368, 182, 242, 0, 0, 7); x.clip(); ell(x, 256, 520, 200, 150, 'rgba(80,55,40,.32)'); x.restore();
+        x.fillStyle = '#6B4A2E'; [[150, 190, 70], [215, 150, 75], [290, 145, 78], [360, 185, 70], [256, 190, 110], [110, 250, 40], [402, 250, 40]].forEach(([cx, cy, r]) => { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); });
+        x.fillStyle = '#5A3E26'; for (const s of [-1, 1]) { x.beginPath(); x.roundRect(256 + s * 72 - 46, 292, 92, 16, 8); x.fill(); }
+        eyes(x, 340, 72, 27, 19, 11, '#3A5A2A');
+        x.strokeStyle = '#C98E68'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(252, 375); x.quadraticCurveTo(272, 418, 248, 424); x.stroke();
+        x.fillStyle = 'rgba(80,55,40,.55)'; x.beginPath(); x.ellipse(256, 452, 56, 12, 0, 0, 7); x.fill();
+        x.strokeStyle = '#7A3A30'; x.lineWidth = 6; x.beginPath(); x.moveTo(222, 482); x.quadraticCurveTo(262, 496, 296, 472); x.stroke();
+      } },
+    { id: 'micro', name: 'The Micromanager', line: 'Quick question… every 5 min', voice: 0.72, outfit: { jacket: '#6B4E3A', shirt: '#EAF2FF', bow: '#2E5E9E' }, eyes: [[186, 352], [326, 352]], mouth: [256, 502],
+      draw(x) {
+        neck(x, '#E5B796');
+        ell(x, 58, 380, 30, 52, '#E5B796'); ell(x, 454, 380, 30, 52, '#E5B796');
+        const g = x.createRadialGradient(225, 300, 20, 256, 390, 290); g.addColorStop(0, '#F7D3B8'); g.addColorStop(1, '#E5B796'); ell(x, 256, 382, 200, 244, g);
+        ell(x, 256, 560, 110, 46, '#E2B391');
+        x.fillStyle = '#B9BCC4'; x.beginPath(); x.moveTo(62, 320); x.quadraticCurveTo(70, 160, 230, 140); x.quadraticCurveTo(410, 130, 452, 300); x.quadraticCurveTo(420, 210, 330, 196); x.quadraticCurveTo(240, 186, 200, 220); x.quadraticCurveTo(110, 220, 62, 320); x.fill();
+        x.fillStyle = '#8A8D96'; for (const s of [-1, 1]) { x.save(); x.translate(256 + s * 72, 312); x.rotate(-s * 0.22); x.beginPath(); x.roundRect(-52, -14, 104, 28, 14); x.fill(); x.restore(); }
+        eyes(x, 352, 70, 22, 14, 8);
+        ell(x, 256, 422, 36, 44, '#DFA07E'); ell(x, 244, 440, 8, 6, 'rgba(120,60,40,.35)'); ell(x, 268, 440, 8, 6, 'rgba(120,60,40,.35)');
+        ell(x, 334, 474, 6, 6, '#7A4A33');
+        x.strokeStyle = '#7A3A30'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(212, 512); x.quadraticCurveTo(256, 490, 300, 512); x.stroke();
+      } }
+  ];
+  function cartoonBoss(id) {
+    const C = CARTOONS.find(c => c.id === id) || CARTOONS[0];
+    const c = document.createElement('canvas'); c.width = TW; c.height = TH; C.draw(c.getContext('2d'));
+    const b = buildFromDots(c, { u: C.eyes[0][0] / TW, v: C.eyes[0][1] / TH }, { u: C.eyes[1][0] / TW, v: C.eyes[1][1] / TH }, { u: C.mouth[0] / TW, v: C.mouth[1] / TH }, true);
+    b.outfit = C.outfit; b.voice = C.voice; b.name = C.name; b.cid = C.id;
+    return b;
+  }
+  function gallery() {
+    const g = $('#bs-gallery'); if (g.childElementCount) return;
+    CARTOONS.forEach(C => {
+      const b = document.createElement('button'); b.className = 'bcard';
+      const cv = document.createElement('canvas'); cv.width = 192; cv.height = 240;
+      const t = document.createElement('canvas'); t.width = TW; t.height = TH; C.draw(t.getContext('2d'));
+      cv.getContext('2d').drawImage(t, 0, 0, 192, 240);
+      b.appendChild(cv); b.insertAdjacentHTML('beforeend', '<b>' + C.name + '</b><span>' + C.line + '</span>');
+      b.addEventListener('click', () => { boss = cartoonBoss(C.id); store.set('boss-pick', C.id); haptic(); showView('game'); });
+      g.appendChild(b);
+    });
   }
 
   /* ---------- saving, on this device only ---------- */
@@ -252,6 +311,7 @@
     vIntro.hidden = v !== 'intro'; vSetup.hidden = v !== 'setup'; vGame.hidden = v !== 'game';
     $('#bs-change').style.visibility = v === 'game' ? 'visible' : 'hidden';
     $('#bs-back').hidden = !(v === 'intro' && boss);
+    if (v === 'intro') gallery();
     $('#bs-forget').hidden = !(v === 'intro' && boss && !boss.sample);
     if (v === 'game') game.start(); else game.stop();
     if (v === 'setup') setup.resize();
@@ -367,7 +427,7 @@
     useBtn.addEventListener('click', () => {
       if (!src || sm === 'busy') return;
       boss = sm === 'auto' && built ? built : bakeManual();
-      saveBoss(); haptic(true); showView('game');
+      saveBoss(); store.set('boss-pick', 'photo'); haptic(true); showView('game');
     });
     manualBtn.addEventListener('click', () => { setMode('manual'); st.textContent = 'Fit the face in the oval (drag, pinch) and drag the dots onto the eyes and mouth.'; });
     $('#bs-cancel').addEventListener('click', () => { token++; showView('intro'); });
@@ -382,7 +442,6 @@
     im.onerror = () => { URL.revokeObjectURL(url); };
     im.src = url;
   });
-  $('#bs-sample').addEventListener('click', () => { boss = sampleBoss(); showView('game'); });
   $('#bs-back').addEventListener('click', () => showView('game'));
   $('#bs-forget').addEventListener('click', () => { try { localStorage.removeItem('unwind-boss'); } catch (e) {} boss = null; showView('intro'); });
   $('#bs-change').addEventListener('click', () => showView('intro'));
@@ -766,19 +825,30 @@ void main(){vec4 col=texture2D(uT,vU);
         const shx = bx + s * sw * 0.86, shy = by + fwS * 0.32, l1 = fwS * 0.75, l2 = fwS * 0.68;
         const a1 = Math.PI / 2 - s * 0.32 + s * A.a, a2 = a1 - s * (0.55 + A.b);
         const ex_ = shx + Math.cos(a1) * l1, ey = shy + Math.sin(a1) * l1, hx = ex_ + Math.cos(a2) * l2, hy = ey + Math.sin(a2) * l2;
-        x.strokeStyle = '#2D3A5C'; x.lineCap = 'round'; x.lineWidth = fwS * 0.3; x.beginPath(); x.moveTo(shx, shy); x.lineTo(ex_, ey); x.lineTo(hx, hy); x.stroke();
+        x.strokeStyle = (boss.outfit && boss.outfit.jacket) || '#2D3A5C'; x.lineCap = 'round'; x.lineWidth = fwS * 0.3; x.beginPath(); x.moveTo(shx, shy); x.lineTo(ex_, ey); x.lineTo(hx, hy); x.stroke();
         x.strokeStyle = '#fff'; x.lineWidth = fwS * 0.3; x.beginPath(); x.moveTo(hx - Math.cos(a2) * 2, hy - Math.sin(a2) * 2); x.lineTo(hx, hy); x.stroke();
         x.fillStyle = skin; x.beginPath(); x.arc(hx + Math.cos(a2) * fwS * 0.12, hy + Math.sin(a2) * fwS * 0.12, fwS * 0.15, 0, 7); x.fill();
       };
       arm(-1, arms[0]); arm(1, arms[1]);
-      x.fillStyle = '#2D3A5C'; x.beginPath(); x.moveTo(bx - sw, H + 30); x.lineTo(bx - sw * 0.95, by + fwS * 0.4);
+      const o = boss.outfit || { jacket: '#2D3A5C', shirt: '#fff', tie: '#C8323C' };
+      x.fillStyle = o.jacket; x.beginPath(); x.moveTo(bx - sw, H + 30); x.lineTo(bx - sw * 0.95, by + fwS * 0.4);
       x.quadraticCurveTo(bx - sw * 0.9, by + fwS * 0.12, bx - fwS * 0.3, by + fwS * 0.06); x.lineTo(bx + fwS * 0.3, by + fwS * 0.06);
       x.quadraticCurveTo(bx + sw * 0.9, by + fwS * 0.12, bx + sw * 0.95, by + fwS * 0.4); x.lineTo(bx + sw, H + 30); x.closePath(); x.fill();
-      x.fillStyle = '#fff'; x.beginPath(); x.moveTo(bx - fwS * 0.3, by + fwS * 0.06); x.lineTo(bx + fwS * 0.3, by + fwS * 0.06); x.lineTo(bx, by + fwS * 0.95); x.closePath(); x.fill();
-      x.fillStyle = '#C8323C'; const tw = fwS * 0.08, flap = Math.sin(clock * 3) * 0.02 + h.vx * 0.0004;
-      x.save(); x.translate(bx, by + fwS * 0.1); x.rotate(flap);
-      x.beginPath(); x.moveTo(-tw, 0); x.lineTo(tw, 0); x.lineTo(tw * 0.6, fwS * 0.12); x.lineTo(tw * 1.3, fwS * 0.95); x.lineTo(0, fwS * 1.1); x.lineTo(-tw * 1.3, fwS * 0.95); x.lineTo(-tw * 0.6, fwS * 0.12); x.closePath(); x.fill(); x.restore();
-      x.strokeStyle = '#1F2843'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx - fwS * 0.3, by + fwS * 0.06); x.lineTo(bx - fwS * 0.06, by + fwS * 1.05); x.moveTo(bx + fwS * 0.3, by + fwS * 0.06); x.lineTo(bx + fwS * 0.06, by + fwS * 1.05); x.stroke();
+      if (o.hoodie) {
+        x.fillStyle = 'rgba(0,0,0,.18)'; x.beginPath(); x.ellipse(bx, by + fwS * 0.1, fwS * 0.42, fwS * 0.16, 0, 0, 7); x.fill();
+        x.strokeStyle = '#fff'; x.lineWidth = 3; x.lineCap = 'round'; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(bx + s * fwS * 0.12, by + fwS * 0.2); x.quadraticCurveTo(bx + s * fwS * 0.16, by + fwS * 0.5 + Math.sin(clock * 3 + s) * 4, bx + s * fwS * 0.1, by + fwS * 0.7); x.stroke(); }
+        x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(bx - fwS * 0.45, by + fwS * 0.9, fwS * 0.9, fwS * 0.4);
+      } else {
+        x.fillStyle = o.shirt || '#fff'; x.beginPath(); x.moveTo(bx - fwS * 0.3, by + fwS * 0.06); x.lineTo(bx + fwS * 0.3, by + fwS * 0.06); x.lineTo(bx, by + fwS * 0.95); x.closePath(); x.fill();
+        if (o.tie) {
+          x.fillStyle = o.tie; const tw = fwS * 0.08, flap = Math.sin(clock * 3) * 0.02 + h.vx * 0.0004;
+          x.save(); x.translate(bx, by + fwS * 0.1); x.rotate(flap);
+          x.beginPath(); x.moveTo(-tw, 0); x.lineTo(tw, 0); x.lineTo(tw * 0.6, fwS * 0.12); x.lineTo(tw * 1.3, fwS * 0.95); x.lineTo(0, fwS * 1.1); x.lineTo(-tw * 1.3, fwS * 0.95); x.lineTo(-tw * 0.6, fwS * 0.12); x.closePath(); x.fill(); x.restore();
+        }
+        if (o.bow) { x.fillStyle = o.bow; const w = fwS * 0.14; x.beginPath(); x.moveTo(bx, by + fwS * 0.14); x.lineTo(bx - w, by + fwS * 0.06); x.lineTo(bx - w, by + fwS * 0.22); x.closePath(); x.moveTo(bx, by + fwS * 0.14); x.lineTo(bx + w, by + fwS * 0.06); x.lineTo(bx + w, by + fwS * 0.22); x.closePath(); x.fill(); x.beginPath(); x.arc(bx, by + fwS * 0.14, fwS * 0.04, 0, 7); x.fill(); }
+        if (o.pearls) { x.fillStyle = '#FFFDF6'; for (let k = 0; k <= 10; k++) { const t = k / 10, px_ = bx - fwS * 0.26 + t * fwS * 0.52, py_ = by + fwS * 0.1 + Math.sin(t * Math.PI) * fwS * 0.2; x.beginPath(); x.arc(px_, py_, fwS * 0.03, 0, 7); x.fill(); } }
+        x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx - fwS * 0.3, by + fwS * 0.06); x.lineTo(bx - fwS * 0.06, by + fwS * 1.05); x.moveTo(bx + fwS * 0.3, by + fwS * 0.06); x.lineTo(bx + fwS * 0.06, by + fwS * 1.05); x.stroke();
+      }
       x.restore();
     }
     function drawHead2D() {
@@ -867,7 +937,13 @@ void main(){vec4 col=texture2D(uT,vU);
   })();
 
   screens.boss = {
-    show() { if (boss) showView('game'); else loadBoss().then(b => { if (b && !boss) boss = b; showView(boss ? 'game' : 'intro'); }); },
+    show() {
+      if (boss) { showView('game'); return; }
+      const pick = store.get('boss-pick', null);
+      if (pick && pick !== 'photo') { boss = cartoonBoss(pick); showView('game'); return; }
+      if (pick === 'photo') loadBoss().then(b => { if (b && !boss) boss = b; showView(boss ? 'game' : 'intro'); });
+      else showView('intro');
+    },
     hide() { game.stop(); },
     tick(dt) { if (mode === 'game') game.tick(dt); },
     layout() { if (mode === 'setup') setup.resize(); if (mode === 'game') game.resize(); }
