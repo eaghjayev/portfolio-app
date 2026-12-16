@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Unwind</title>
+<meta name="claude:search" content="Unwind is a mobile anti-stress toy box web app. You pick a toy from a home screen of cards and play with a pop-it, a fidget spinner, bubble wrap, a board of click switches, a breathing orb and a multi-touch squishy blob you can smash, stretch and mold. It has a soft pastel look with rounded type, synthesized sounds and haptics, like a fidget toy or stress ball app.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Unwind">
+<meta name="theme-color" content="#F3F4F8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light;--ink:#1E2233;--muted:#5B6074;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#F3F4F8}
+body{position:fixed;inset:0;font:16px/1.4 ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #6B4FD8;outline-offset:2px}
+[hidden]{display:none!important}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:calc(var(--st) + 12px) 0 calc(var(--sb) + 18px)}
+.screen.on{display:flex}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+#s-home{background:#F3F4F8}
+.hhead{padding:16px 20px 0;display:flex;flex-direction:column;gap:4px;flex:none}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hhead h1{margin:0;font-size:36px;font-weight:900;letter-spacing:-.5px;line-height:1.1}
+.hhead p{margin:0;font-size:16px;font-weight:600;color:var(--muted)}
+.toggles{display:flex;gap:8px}
+.pill{height:44px;padding:0 14px;border-radius:22px;background:#fff;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;box-shadow:0 1px 3px rgba(30,34,51,.08)}
+.pill[aria-pressed=false]{color:#8A8FA3}
+.pill[aria-pressed=false] svg .on{display:none}
+.pill[aria-pressed=true] svg .off{display:none}
+.cards{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+.card{border-radius:26px;background:#fff;padding:16px;display:flex;flex-direction:column;gap:10px;text-align:left;box-shadow:0 1px 3px rgba(30,34,51,.06);transition:transform .12s}
+.card:active{transform:scale(.97)}
+.ico{width:72px;height:72px;border-radius:22px;display:flex;align-items:center;justify-content:center}
+.card b{font-size:18px;font-weight:800;display:block}
+.card span{font-size:13px;font-weight:600;color:var(--muted);line-height:1.3;display:block}
+.install{margin:4px 20px 0;padding:12px 14px;border-radius:18px;background:#E7E0FF;color:#3D2A9A;font-size:14px;font-weight:700;flex:none}
+</style>
+<section class="screen" id="s-home" aria-label="Toys">
+  <div class="hhead">
+    <div class="hrow">
+      <h1>Unwind</h1>
+      <div class="toggles">
+        <button class="pill" id="t-sound" aria-pressed="true" aria-label="Sound">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg>
+        </button>
+        <button class="pill" id="t-hap" aria-pressed="true" aria-label="Haptics">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path class="on" d="M3 9v6M21 9v6"/><path class="off" d="M3 3l18 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <p>Pick a toy. Breathe out.</p>
+  </div>
+  <div class="install" id="install" hidden>To install: tap Share, then “Add to Home Screen”.</div>
+  <div class="cards">
+    <button class="card" data-go="pop">
+      <div class="ico" style="background:#FFE0E9"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="13" cy="13" r="8" fill="#F06A97"/><circle cx="31" cy="13" r="8" fill="#FFB347"/><circle cx="13" cy="31" r="8" fill="#4FC3A1"/><circle cx="31" cy="31" r="8" fill="#7C8CF8"/></svg></div>
+      <div><b>Pop-it</b><span>Press every bubble, then flip it.</span></div>
+    </button>
+    <button class="card" data-go="spin">
+      <div class="ico" style="background:#DCE6FF"><svg width="46" height="46" viewBox="-24 -24 48 48" aria-hidden="true"><g stroke="#3F6FE0" stroke-width="13" stroke-linecap="round"><line x1="0" y1="0" x2="0" y2="-13"/><line x1="0" y1="0" x2="11.3" y2="6.5"/><line x1="0" y1="0" x2="-11.3" y2="6.5"/></g><circle cx="0" cy="-13" r="4" fill="#DCE6FF"/><circle cx="11.3" cy="6.5" r="4" fill="#DCE6FF"/><circle cx="-11.3" cy="6.5" r="4" fill="#DCE6FF"/><circle r="5" fill="#fff"/></svg></div>
+      <div><b>Spinner</b><span>Flick it and watch it glide.</span></div>
+    </button>
+    <button class="card" data-go="wrap">
+      <div class="ico" style="background:#D8F3EB"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g fill="#fff" stroke="#1F9C7F" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><circle cx="33" cy="11" r="7"/><circle cx="22" cy="22" r="7"/><circle cx="11" cy="33" r="7"/><circle cx="33" cy="33" r="7"/></g></svg></div>
+      <div><b>Bubble wrap</b><span>A fresh sheet, every time.</span></div>
+    </button>
+    <button class="card" data-go="switches">
+      <div class="ico" style="background:#FFE9CC"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><rect x="3" y="8" width="40" height="13" rx="6.5" fill="#E08A2E"/><circle cx="36.5" cy="14.5" r="4.5" fill="#fff"/><rect x="3" y="25" width="40" height="13" rx="6.5" fill="#fff" stroke="#E08A2E" stroke-width="2"/><circle cx="9.5" cy="31.5" r="4.5" fill="#E08A2E"/></svg></div>
+      <div><b>Click board</b><span>Twelve switches to flick.</span></div>
+    </button>
+    <button class="card" data-go="breathe">
+      <div class="ico" style="background:#E7E0FF"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="20" fill="#C9BBFF"/><circle cx="23" cy="23" r="13" fill="#9A85F0"/><circle cx="23" cy="23" r="6" fill="#6B4FD8"/></svg></div>
+      <div><b>Breathe</b><span>Follow the orb for a minute.</span></div>
+    </button>
+    <button class="card" data-go="squishy">
+      <div class="ico" style="background:#FFDDD2"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="27" rx="20" ry="15" fill="#F07A55"/><circle cx="17" cy="25" r="2.4" fill="#1E2233"/><circle cx="31" cy="25" r="2.4" fill="#1E2233"/><path d="M20 31 Q24 34 28 31" stroke="#1E2233" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></div>
+      <div><b>Squishy</b><span>Smash, stretch and mold it with many fingers.</span></div>
+    </button>
+  </div>
+</section>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;padding:4px 16px 0;flex:none}
+.top h2{margin:0;font-size:20px;font-weight:900}
+.rnd{width:44px;height:44px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(30,34,51,.08)}
+.sp{width:44px;height:44px}
+.stat{padding:16px 20px 0;display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
+.big{font-size:46px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:22px;opacity:.6}
+.sub{font-size:14px;font-weight:700}
+.area{flex:1;display:flex;align-items:center;justify-content:center;padding:14px 20px;position:relative}
+.foot{padding:0 20px;display:flex;flex-direction:column;gap:10px;flex:none}
+.cta{height:56px;border-radius:28px;font-size:17px;font-weight:800;color:#fff;width:100%;transition:transform .1s}
+.cta:active{transform:scale(.98)}
+.note{margin:0;text-align:center;font-size:13px;font-weight:600}
+</style>
+
+<style>
+#s-pop{background:#FFF4F7}#s-pop .sub,#s-pop .note{color:#8A5A6B}
+#pop-tray{padding:18px;border-radius:36px;background:#fff;box-shadow:0 10px 30px rgba(240,106,151,.18);display:grid;grid-template-columns:repeat(5,var(--pb,54px));gap:10px;transition:transform .26s ease}
+#pop-tray.flip{transform:perspective(800px) rotateY(90deg)}
+#pop-tray.b{background:#FFF8EC}
+.pb{width:var(--pb,54px);height:var(--pb,54px);border-radius:50%;background:var(--c);box-shadow:inset 0 -6px 10px rgba(0,0,0,.18),inset 0 5px 8px rgba(255,255,255,.55),0 4px 8px rgba(0,0,0,.1);transition:transform .09s,filter .09s,box-shadow .09s}
+.pb.p{transform:scale(.88);filter:brightness(.8) saturate(1.1);box-shadow:inset 0 7px 10px rgba(0,0,0,.3),inset 0 -2px 4px rgba(255,255,255,.25)}
+</style>
+<section class="screen" id="s-pop" aria-label="Pop-it">
+  <div class="top">
+    <button class="rnd" data-go="home" aria-label="Back to toys"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h2>Pop-it</h2>
+    <button class="rnd" id="pop-reset" aria-label="Flip and reset"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+  </div>
+  <div class="stat"><div class="big"><span id="pop-n">0</span><small> / 30</small></div><div class="sub" id="pop-hint">Tap a bubble to pop it.</div></div>
+  <div class="area" id="pop-area"><div id="pop-tray"></div></div>
+  <div class="foot">
+    <button class="cta" id="pop-flip" style="background:#D84F82" hidden>Flip it over</button>
+    <p class="note">Every press pops with a sound and a little tap.</p>
+  </div>
+</section>
+
+<style>
+#s-spin{background:#EEF3FF}#s-spin .note{color:#4F5B7A}
+.tiles{padding:20px 20px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:none}
+.tile{background:#fff;border-radius:20px;padding:12px 6px;display:flex;flex-direction:column;align-items:center}
+.tile b{font-size:26px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;font-weight:700;color:#4F5B7A}
+#spin-dial{width:min(320px,78vw);aspect-ratio:1;touch-action:none;cursor:grab;will-change:transform}
+#spin-dial svg{width:100%;height:100%;display:block;pointer-events:none}
+</style>
+<section class="screen" id="s-spin" aria-label="Spinner">
+  <div class="top">
+    <button class="rnd" data-go="home" aria-label="Back to toys"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h2>Spinner</h2>
+    <button class="rnd" id="spin-stop" aria-label="Stop the spinner"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg></button>
+  </div>
+  <div class="tiles">
+    <div class="tile"><b id="spin-rpm">0</b><span>RPM</span></div>
+    <div class="tile"><b id="spin-best">0</b><span>Best RPM</span></div>
+    <div class="tile"><b id="spin-turns">0</b><span>Spins</span></div>
+  </div>
+  <div class="area">
+    <div id="spin-dial" role="img" aria-label="Fidget spinner: drag around it and let go">
+      <svg viewBox="-160 -160 320 320" aria-hidden="true">
+        <g stroke="#3F6FE0" stroke-width="96" stroke-linecap="round"><line x2="0" y2="-88"/><line x2="76.2" y2="44"/><line x2="-76.2" y2="44"/></g>
+        <g stroke="#5B86EE" stroke-width="72" stroke-linecap="round"><line x2="0" y2="-88"/><line x2="76.2" y2="44"/><line x2="-76.2" y2="44"/></g>
+        <g fill="#E8EEFF" stroke="#2C55B8" stroke-width="5"><circle cy="-88" r="28"/><circle cx="76.2" cy="44" r="28"/><circle cx="-76.2" cy="44" r="28"/></g>
+        <g fill="#B9C9F2"><circle cy="-88" r="12"/><circle cx="76.2" cy="44" r="12"/><circle cx="-76.2" cy="44" r="12"/></g>
+        <circle r="38" fill="#fff" stroke="#2C55B8" stroke-width="5"/><circle r="22" fill="#FFC145"/><circle cx="-7" cy="-7" r="6" fill="#FFE29A"/>
+      </svg>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="cta" id="spin-flick" style="background:#3F6FE0">Give it a flick</button>
+    <p class="note">Drag around the spinner and let go. The hum rises with speed.</p>
+  </div>
+</section>
+
+<style>
+#s-wrap{background:#EAF7F2}#s-wrap .sub,#s-wrap .note{color:#2F5F52}
+#wrap-sheet{padding:14px;border-radius:24px;background:rgba(255,255,255,.6);border:1px solid rgba(31,156,127,.2);display:flex;flex-direction:column;gap:8px}
+.wr{display:flex;gap:8px}.wr.o{padding-left:calc(var(--wb) * .55)}.wr.e{padding-right:calc(var(--wb) * .55)}
+.wb{width:var(--wb);height:var(--wb);border-radius:50%;border:1.5px solid rgba(31,156,127,.35);background:radial-gradient(circle at 35% 30%,#fff 0%,#F4FCF9 35%,#CFEDE3 100%);box-shadow:0 3px 6px rgba(31,156,127,.18);transition:transform .08s,background .08s}
+.wb.p{transform:scale(.8);background:rgba(31,156,127,.1);border-color:rgba(31,156,127,.22);box-shadow:inset 0 2px 4px rgba(0,0,0,.1)}
+</style>
+<section class="screen" id="s-wrap" aria-label="Bubble wrap">
+  <div class="top">
+    <button class="rnd" data-go="home" aria-label="Back to toys"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h2>Bubble wrap</h2><div class="sp"></div>
+  </div>
+  <div class="stat"><div class="big" id="wrap-left">0</div><div class="sub">bubbles left · sheet <span id="wrap-no">1</span></div></div>
+  <div class="area" id="wrap-area"><div id="wrap-sheet"></div></div>
+  <div class="foot">
+    <button class="cta" id="wrap-new" style="background:#1A8A70">New sheet</button>
+    <p class="note">Slide a finger across to pop a whole row.</p>
+  </div>
+</section>
+
+<style>
+#s-switches{background:#FFF6EA}#s-switches .sub,#s-switches .note{color:#7A5A33}
+#sw-grid{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:12px;max-height:520px}
+.swt{border-radius:22px;background:#fff;box-shadow:0 1px 3px rgba(30,34,51,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.lamp{width:12px;height:12px;border-radius:6px;background:#E6E1D8;transition:background .15s,box-shadow .15s}
+.trk{width:76px;height:44px;border-radius:22px;padding:4px;background:#E6E1D8;display:flex;transition:background .15s}
+.knob{width:36px;height:36px;border-radius:18px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .15s cubic-bezier(.3,1.6,.5,1)}
+.swt[aria-pressed=true] .knob{transform:translateX(32px)}
+.swt[aria-pressed=true] .trk{background:var(--c)}
+.swt[aria-pressed=true] .lamp{background:var(--c);box-shadow:0 0 10px var(--c)}
+</style>
+<section class="screen" id="s-switches" aria-label="Click board">
+  <div class="top">
+    <button class="rnd" data-go="home" aria-label="Back to toys"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h2>Click board</h2><div class="sp"></div>
+  </div>
+  <div class="stat"><div class="big" id="sw-clicks">0</div><div class="sub">clicks · <span id="sw-on">0</span> of 12 lit</div></div>
+  <div class="area"><div id="sw-grid"></div></div>
+  <div class="foot">
+    <button class="cta" id="sw-off" style="background:#E08A2E;color:#1E2233">Lights out</button>
+  </div>
+</section>
+
+<style>
+#s-breathe{background:#F1EDFF}#s-breathe .note{color:#5E5488}
+.chips{display:flex;justify-content:center;gap:8px;padding:20px 20px 0;flex:none}
+.chip{padding:8px 14px;border-radius:16px;background:#fff;font-size:14px;font-weight:800;color:#4B3A9E;transition:background .3s,color .3s}
+.chip.on{background:#6B4FD8;color:#fff}
+#orb-ring{position:absolute;width:min(310px,76vw);aspect-ratio:1;border-radius:50%;border:2px dashed #C9BBFF}
+#orb{width:min(300px,74vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 32%,#8A72EC 0%,#6248D6 50%,#4329A8 100%);box-shadow:0 20px 60px rgba(107,79,216,.35);transform:scale(.55);will-change:transform}
+#orb-txt{position:absolute;display:flex;flex-direction:column;align-items:center;color:#fff;pointer-events:none}
+#orb-txt b{font-size:30px;font-weight:900}#orb-txt span{font-size:20px;font-weight:800}
+</style>
+<section class="screen" id="s-breathe" aria-label="Breathe">
+  <div class="top">
+    <button class="rnd" data-go="home" aria-label="Back to toys"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h2>Breathe</h2><div class="sp"></div>
+  </div>
+  <div class="chips"><span class="chip" id="ch0">In 4</span><span class="chip" id="ch1">Hold 4</span><span class="chip" id="ch2">Out 6</span></div>
+  <div class="area"><div id="orb-ring"></div><div id="orb"></div><div id="orb-txt" aria-live="polite"><b id="orb-phase">Ready</b><span id="orb-count">Tap start</span></div></div>
+  <div class="foot">
+    <div class="sub" style="text-align:center;color:#4B3A9E"><span id="br-rounds">0</span> rounds done</div>
+    <button class="cta" id="br-go" style="background:#6B4FD8">Start</button>
+    <p class="note">A soft chime marks each change, so you can close your eyes.</p>
+  </div>
+</section>
+
+<style>
+#s-squishy{background:#FFF1EC;padding-bottom:calc(var(--sb) + 12px)}#s-squishy .sub,#s-squishy .note{color:#7E4A3B}
+#sq-area{flex:1;position:relative;touch-action:none}
+#sq{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#sq-stat{position:absolute;top:6px;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.sqbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;flex:none}
+.seg{display:flex;background:#fff;border-radius:22px;padding:3px;box-shadow:0 1px 3px rgba(30,34,51,.08)}
+.seg button{height:38px;padding:0 14px;border-radius:19px;font-size:14px;font-weight:800;color:#7E4A3B}
+.seg button[aria-pressed=true]{background:#1E2233;color:#fff}
+.sw{display:flex;gap:6px}
+.dot{width:32px;height:32px;border-radius:16px;background:var(--c);box-shadow:inset 0 -3px 5px rgba(0,0,0,.15);position:relative}
+.dot::after{content:"";position:absolute;inset:-6px}
+.dot[aria-pressed=true]{outline:3px solid #1E2233;outline-offset:2px}
+</style>
+<section class="screen" id="s-squishy" aria-label="Squishy">
+  <div class="top">
+    <button class="rnd" data-go="home" aria-label="Back to toys"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h2>Squishy</h2>
+    <button class="rnd" id="sq-reset" aria-label="Reshape"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+  </div>
+  <div id="sq-area">
+    <canvas id="sq" aria-label="Squishy blob. Press inside to smash, grab the edge to stretch, push from outside to dent. Use several fingers at once."></canvas>
+    <div id="sq-stat"><div class="big" id="sq-n" style="font-size:38px">0</div><div class="sub" id="sq-mood">Give me a squeeze</div></div>
+  </div>
+  <div class="foot" style="gap:12px">
+    <div class="sqbar">
+      <div class="seg" role="group" aria-label="Material"><button id="m-bouncy" aria-pressed="true">Bouncy</button><button id="m-clay" aria-pressed="false">Clay</button></div>
+      <div class="sw" id="sq-sw" role="group" aria-label="Colour"></div>
+    </div>
+    <p class="note">Press inside to smash · grab the edge to stretch · push from outside to dent. Try two or more fingers.</p>
+  </div>
+</section>
+
+</div>
+
+<script>
+{
+'use strict';
+const $ = s => document.querySelector(s);
+
+/* ---------- prefs ---------- */
+const prefs = { sound: true, haptics: true };
+try { const s = JSON.parse(localStorage.getItem('unwind-prefs') || 'null'); if (s) Object.assign(prefs, s); } catch (e) {}
+const savePrefs = () => { try { localStorage.setItem('unwind-prefs', JSON.stringify(prefs)); } catch (e) {} };
+
+/* ---------- sound (synthesized, no files) ---------- */
+let ac = null, master = null, noiseBuf = null;
+function audio() {
+  if (!prefs.sound) return null;
+  if (!ac) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { ac = new AC(); } catch (e) { return null; }
+    master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (ac.state !== 'running') { try { ac.resume(); } catch (e) {} }
+  return ac;
+}
+const unlock = () => { if (prefs.sound) audio(); };
+['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, unlock, { capture: true, passive: true }));
+
+function env(g, t, a, d, peak) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+}
+function tone(type, f0, f1, dur, peak, delay) {
+  const c = audio(); if (!c) return;
+  const t = c.currentTime + (delay || 0);
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t);
+  if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  env(g, t, 0.004, dur, peak);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(dur, peak, ftype, f0, f1, q, delay) {
+  const c = audio(); if (!c) return;
+  const t = c.currentTime + (delay || 0);
+  const s = c.createBufferSource(); s.buffer = noiseBuf;
+  const f = c.createBiquadFilter(); f.type = ftype; f.frequency.setValueAtTime(f0, t);
+  if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  f.Q.value = q || 1;
+  const g = c.createGain(); env(g, t, 0.003, dur, peak);
+  s.connect(f); f.connect(g); g.connect(master);
+  s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+}
+const sfx = {
+  pop(p) { p = p || 1; tone('sine', 620 * p, 170 * p, 0.09, 0.5); noise(0.02, 0.22, 'bandpass', 2600 * p, null, 1.5); },
+  snap() { const r = 0.8 + Math.random() * 0.4; noise(0.05, 0.6, 'highpass', 1700 * r, null, 0.7); tone('sine', 190 * r, 70, 0.06, 0.3); },
+  click() { noise(0.012, 0.55, 'bandpass', 3400, null, 2); tone('square', 1500, 900, 0.015, 0.06); noise(0.01, 0.3, 'bandpass', 2300, null, 2, 0.035); },
+  squish(a) { a = Math.min(1, a || 0.5); noise(0.24, 0.12 + 0.35 * a, 'lowpass', 280, 1300, 5); },
+  boing(a) {
+    a = Math.min(1, a || 0.5);
+    const c = audio(); if (!c) return;
+    const t = c.currentTime, o = c.createOscillator(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(170 + 130 * a, t); o.frequency.exponentialRampToValueAtTime(105, t + 0.38);
+    l.frequency.value = 13; lg.gain.value = 28 * a; l.connect(lg); lg.connect(o.frequency);
+    env(g, t, 0.01, 0.38, 0.06 + 0.24 * a);
+    o.connect(g); g.connect(master); o.start(t); l.start(t); o.stop(t + 0.48); l.stop(t + 0.48);
+  },
+  creak() { tone('sawtooth', 95, 55, 0.14, 0.05); },
+  chime(f) { tone('sine', f, null, 1.5, 0.16); tone('sine', f * 2, null, 0.9, 0.04); }
+};
+
+/* ---------- haptics ---------- */
+// Android: Vibration API. iPhone (iOS 18+ Safari): toggling a hidden switch control gives a light system tap.
+function haptic(strong) {
+  if (!prefs.haptics) return;
+  if (typeof navigator.vibrate === 'function') { try { navigator.vibrate(strong ? 24 : 9); } catch (e) {} return; }
+  try {
+    const l = document.createElement('label'); l.setAttribute('aria-hidden', 'true'); l.style.display = 'none';
+    const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', '');
+    l.appendChild(i); document.head.appendChild(l); l.click(); document.head.removeChild(l);
+  } catch (e) {}
+}
+
+/* ---------- router ---------- */
+const screens = {};
+let cur = null;
+function show(name) {
+  if (!screens[name]) name = 'home';
+  if (cur === name) return;
+  if (cur && screens[cur].hide) screens[cur].hide();
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + name));
+  cur = name;
+  if (screens[name].show) screens[name].show();
+}
+const route = () => show((location.hash || '#home').slice(1));
+addEventListener('hashchange', route);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]');
+  if (!b) return;
+  const to = b.dataset.go;
+  if (location.hash === '#' + to) show(to); else location.hash = to;
+});
+addEventListener('resize', () => { const s = screens[cur]; if (s && s.layout) s.layout(); });
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const s = screens[cur]; if (s && s.tick) s.tick(dt);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- home ---------- */
+(() => {
+  const ts = $('#t-sound'), th = $('#t-hap');
+  const paint = () => { ts.setAttribute('aria-pressed', prefs.sound); th.setAttribute('aria-pressed', prefs.haptics); };
+  ts.addEventListener('click', () => { prefs.sound = !prefs.sound; savePrefs(); paint(); if (prefs.sound) sfx.click(); if (!prefs.sound && ac) ac.suspend(); });
+  th.addEventListener('click', () => { prefs.haptics = !prefs.haptics; savePrefs(); paint(); haptic(true); });
+  paint();
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  let top = true; try { top = window.self === window.top; } catch (e) { top = false; }
+  $('#install').hidden = !(ios && !standalone && top);
+  screens.home = {};
+})();
+
+/* ---------- pop-it ---------- */
+(() => {
+  const tray = $('#pop-tray'), n = $('#pop-n'), hint = $('#pop-hint'), flipBtn = $('#pop-flip');
+  const colors = ['#F06A97', '#FF8A5C', '#FFC145', '#4FC3A1', '#4FA8F0', '#8C7CF8'];
+  const N = 30, popped = new Array(N).fill(false), btns = [];
+  let flipping = false;
+  for (let i = 0; i < N; i++) {
+    const b = document.createElement('button');
+    b.className = 'pb'; b.style.setProperty('--c', colors[Math.floor(i / 5)]);
+    b.setAttribute('aria-label', 'Bubble ' + (i + 1));
+    b.addEventListener('pointerdown', () => press(i));
+    tray.appendChild(b); btns.push(b);
+  }
+  function press(i) {
+    if (popped[i] || flipping) return;
+    popped[i] = true; btns[i].classList.add('p'); btns[i].setAttribute('aria-pressed', 'true');
+    sfx.pop(1 + Math.floor(i / 5) * 0.09); haptic();
+    update();
+  }
+  function update() {
+    const c = popped.filter(Boolean).length;
+    n.textContent = c;
+    flipBtn.hidden = c !== N;
+    hint.textContent = c === N ? 'All popped. Flip it over.' : c ? 'Keep going, slowly.' : 'Tap a bubble to pop it.';
+  }
+  function flip() {
+    if (flipping) return;
+    flipping = true; tray.classList.add('flip'); haptic(true); sfx.boing(0.35);
+    setTimeout(() => {
+      popped.fill(false); btns.forEach(b => { b.classList.remove('p'); b.removeAttribute('aria-pressed'); });
+      tray.classList.toggle('b'); tray.classList.remove('flip'); flipping = false; update();
+    }, 270);
+  }
+  flipBtn.addEventListener('click', flip);
+  $('#pop-reset').addEventListener('click', flip);
+  function layout() {
+    const a = $('#pop-area'); const w = a.clientWidth - 40, h = a.clientHeight - 28;
+    const s = Math.floor(Math.max(34, Math.min(60, (w - 36 - 40) / 5, (h - 36 - 50) / 6)));
+    tray.style.setProperty('--pb', s + 'px');
+  }
+  screens.pop = { show: layout, layout };
+  update();
+})();
+
+/* ---------- spinner ---------- */
+(() => {
+  const dial = $('#spin-dial'), rpmEl = $('#spin-rpm'), bestEl = $('#spin-best'), turnsEl = $('#spin-turns');
+  let a = 0, v = 0, total = 0, best = 0, drag = null, hum = null, lastShown = '';
+  const ang = e => { const r = dial.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
+  dial.addEventListener('pointerdown', e => {
+    try { dial.setPointerCapture(e.pointerId); } catch (x) {}
+    drag = { last: ang(e), t: performance.now(), id: e.pointerId }; v = 0; haptic();
+  });
+  dial.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const x = ang(e); let d = x - drag.last; if (d > 180) d -= 360; if (d < -180) d += 360;
+    const now = performance.now(), dt = Math.max(4, now - drag.t);
+    v = v * 0.5 + (d / dt * 1000) * 0.5; a += d; total += Math.abs(d); drag.last = x; drag.t = now;
+  });
+  const end = e => {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    if (performance.now() - drag.t > 120) v = 0;
+    v = Math.max(-5400, Math.min(5400, v * 1.4)); drag = null;
+    if (Math.abs(v) > 400) haptic(true);
+  };
+  dial.addEventListener('pointerup', end); dial.addEventListener('pointercancel', end);
+  $('#spin-flick').addEventListener('click', () => { v = Math.min(5400, Math.max(v, 0) + 1900); haptic(true); sfx.click(); });
+  $('#spin-stop').addEventListener('click', () => { v = 0; haptic(); });
+  function startHum() {
+    const c = audio(); if (!c || hum) return;
+    const o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'sawtooth'; o2.type = 'triangle'; f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = 0;
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(master); o.start(); o2.start();
+    hum = { o, o2, g };
+  }
+  function stopHum() { if (!hum) return; try { hum.g.gain.setTargetAtTime(0, ac.currentTime, 0.05); const h = hum; setTimeout(() => { try { h.o.stop(); h.o2.stop(); } catch (e) {} }, 300); } catch (e) {} hum = null; }
+  screens.spin = {
+    show() {},
+    hide: stopHum,
+    tick(dt) {
+      if (!drag) { a += v * dt; total += Math.abs(v * dt); v *= Math.pow(0.6, dt); if (Math.abs(v) < 4) v = 0; }
+      a %= 360;
+      dial.style.transform = 'rotate(' + a.toFixed(2) + 'deg)';
+      const rpm = Math.round(Math.abs(v) / 6); if (rpm > best) best = rpm;
+      const s = rpm + '|' + best + '|' + Math.floor(total / 360);
+      if (s !== lastShown) { lastShown = s; rpmEl.textContent = rpm; bestEl.textContent = best; turnsEl.textContent = Math.floor(total / 360); }
+      if (rpm > 3 && prefs.sound && ac && ac.state === 'running') startHum();
+      if (hum) {
+        const t = ac.currentTime;
+        hum.o.frequency.setTargetAtTime(38 + rpm * 0.22, t, 0.05);
+        hum.o2.frequency.setTargetAtTime(76 + rpm * 0.44, t, 0.05);
+        hum.g.gain.setTargetAtTime(prefs.sound ? Math.min(0.07, rpm / 7000) : 0, t, 0.08);
+        if (rpm === 0 && !drag) stopHum();
+      }
+    }
+  };
+})();
+
+/* ---------- bubble wrap ---------- */
+(() => {
+  const sheet = $('#wrap-sheet'), leftEl = $('#wrap-left'), noEl = $('#wrap-no');
+  let key = '', left = 0, no = 1;
+  function pop(b) {
+    if (b.classList.contains('p')) return;
+    b.classList.add('p'); b.setAttribute('aria-pressed', 'true');
+    left--; leftEl.textContent = left; sfx.snap(); haptic();
+  }
+  function build(rows, cols) {
+    sheet.innerHTML = '';
+    left = rows * cols;
+    for (let r = 0; r < rows; r++) {
+      const row = document.createElement('div'); row.className = 'wr ' + (r % 2 ? 'o' : 'e');
+      for (let c = 0; c < cols; c++) {
+        const b = document.createElement('button'); b.className = 'wb';
+        b.setAttribute('aria-label', 'Bubble row ' + (r + 1) + ', column ' + (c + 1));
+        row.appendChild(b);
+      }
+      sheet.appendChild(row);
+    }
+    leftEl.textContent = left;
+  }
+  // pop on press, and on sliding a finger over bubbles
+  const hit = e => { const el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.classList.contains('wb')) pop(el); };
+  sheet.addEventListener('pointerdown', e => { try { e.target.releasePointerCapture(e.pointerId); } catch (x) {} hit(e); });
+  sheet.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') hit(e); });
+  sheet.style.touchAction = 'none';
+  function layout(force) {
+    const a = $('#wrap-area'); const W = a.clientWidth - 40 - 30, H = a.clientHeight - 28 - 30, gap = 8, cols = 6;
+    const b = Math.floor(Math.max(30, Math.min(50, (W - gap * (cols - 1)) / (cols + 0.55))));
+    const rows = Math.max(4, Math.min(12, Math.floor((H + gap) / (b + gap))));
+    sheet.style.setProperty('--wb', b + 'px');
+    const k = b + 'x' + rows;
+    if (force || k !== key) { key = k; build(rows, cols); }
+  }
+  $('#wrap-new').addEventListener('click', () => { no++; noEl.textContent = no; layout(true); haptic(true); sfx.squish(0.3); });
+  screens.wrap = { show: () => layout(false), layout: () => layout(false) };
+})();
+
+/* ---------- click board ---------- */
+(() => {
+  const grid = $('#sw-grid'), clicksEl = $('#sw-clicks'), onEl = $('#sw-on');
+  const colors = ['#F06A97', '#FF8A5C', '#FFC145', '#4FC3A1', '#4FA8F0', '#8C7CF8'];
+  let clicks = 0;
+  const sws = [];
+  for (let i = 0; i < 12; i++) {
+    const b = document.createElement('button');
+    b.className = 'swt'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Switch ' + (i + 1));
+    b.style.setProperty('--c', colors[i % 6]);
+    b.innerHTML = '<span class="lamp"></span><span class="trk"><span class="knob"></span></span>';
+    b.addEventListener('click', () => { set(b, b.getAttribute('aria-pressed') !== 'true'); sfx.click(); haptic(); });
+    grid.appendChild(b); sws.push(b);
+  }
+  function set(b, on) { b.setAttribute('aria-pressed', on); clicks++; paint(); }
+  function paint() { clicksEl.textContent = clicks; onEl.textContent = sws.filter(s => s.getAttribute('aria-pressed') === 'true').length; }
+  $('#sw-off').addEventListener('click', () => {
+    const lit = sws.filter(s => s.getAttribute('aria-pressed') === 'true');
+    lit.forEach((s, k) => setTimeout(() => { set(s, false); sfx.click(); }, k * 70));
+    if (lit.length) haptic(true);
+  });
+  screens.switches = {};
+})();
+
+/* ---------- breathe ---------- */
+(() => {
+  const orb = $('#orb'), ph = $('#orb-phase'), cnt = $('#orb-count'), go = $('#br-go'), rEl = $('#br-rounds');
+  const chips = [$('#ch0'), $('#ch1'), $('#ch2')];
+  let running = false, t = 0, phase = -1, rounds = 0;
+  const ease = x => 0.5 - Math.cos(Math.PI * x) / 2;
+  function setPhase(p) {
+    if (p === phase) return;
+    phase = p; chips.forEach((c, i) => c.classList.toggle('on', i === p));
+    if (p >= 0) { sfx.chime([392, 523.25, 329.63][p]); haptic(); }
+  }
+  function stop() { running = false; t = 0; setPhase(-1); orb.style.transform = 'scale(.55)'; ph.textContent = 'Ready'; cnt.textContent = 'Tap start'; go.textContent = 'Start'; }
+  go.addEventListener('click', () => { if (running) stop(); else { running = true; t = 0; go.textContent = 'Stop'; audio(); } });
+  screens.breathe = {
+    hide: stop,
+    tick(dt) {
+      if (!running) return;
+      const prev = t; t += dt;
+      if (Math.floor(t / 14) > Math.floor(prev / 14)) { rounds++; rEl.textContent = rounds; }
+      const c = t % 14; let s, label, left, p;
+      if (c < 4) { p = 0; label = 'Breathe in'; left = 4 - c; s = 0.55 + 0.45 * ease(c / 4); }
+      else if (c < 8) { p = 1; label = 'Hold'; left = 8 - c; s = 1; }
+      else { p = 2; label = 'Breathe out'; left = 14 - c; s = 1 - 0.45 * ease((c - 8) / 6); }
+      setPhase(p);
+      orb.style.transform = 'scale(' + s.toFixed(4) + ')';
+      if (ph.textContent !== label) ph.textContent = label;
+      const L = String(Math.ceil(left)); if (cnt.textContent !== L) cnt.textContent = L;
+    }
+  };
+})();
+
+/* ---------- squishy: multi-touch soft body ---------- */
+(() => {
+  const cv = $('#sq'), ctx = cv.getContext('2d'), nEl = $('#sq-n'), moodEl = $('#sq-mood');
+  const PAL = [
+    ['#FFC2AC', '#F48A66', '#C94A26'], ['#C2F2DF', '#5CCFA6', '#25866A'], ['#DDD4FF', '#A893F5', '#5B3FC8'],
+    ['#C8E4FF', '#5FA8F0', '#2A66B4'], ['#FFF1B0', '#FFD24A', '#C99212']
+  ];
+  const N = 44;
+  const px = new Float32Array(N), py = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
+  const rx = new Float32Array(N), ry = new Float32Array(N), fx = new Float32Array(N), fy = new Float32Array(N);
+  let W = 0, H = 0, dpr = 1, hx = 0, hy = 0, R0 = 120, A0 = 1, inited = false;
+  let mode = 'bouncy', pal = PAL[0], count = 0, stretched = false, reform = 0, mood = '';
+  const ptrs = new Map();
+
+  // swatches
+  const sw = $('#sq-sw');
+  PAL.forEach((p, i) => {
+    const b = document.createElement('button'); b.className = 'dot'; b.style.setProperty('--c', p[1]);
+    b.setAttribute('aria-label', ['Peach', 'Mint', 'Lilac', 'Sky', 'Lemon'][i]); b.setAttribute('aria-pressed', i === 0);
+    b.addEventListener('click', () => { pal = p; sw.querySelectorAll('.dot').forEach(d => d.setAttribute('aria-pressed', d === b)); haptic(); sfx.squish(0.2); });
+    sw.appendChild(b);
+  });
+  const mb = $('#m-bouncy'), mc = $('#m-clay');
+  function setMode(m) {
+    mode = m; mb.setAttribute('aria-pressed', m === 'bouncy'); mc.setAttribute('aria-pressed', m === 'clay');
+    if (m === 'bouncy') { roundRest(); reform = 0.6; }
+    haptic(); sfx.click();
+  }
+  mb.addEventListener('click', () => setMode('bouncy'));
+  mc.addEventListener('click', () => setMode('clay'));
+  $('#sq-reset').addEventListener('click', () => { roundRest(); reform = 1.2; sfx.boing(0.6); haptic(true); });
+
+  function roundRest() {
+    for (let i = 0; i < N; i++) { const th = i / N * Math.PI * 2; rx[i] = Math.cos(th) * R0 * 1.12; ry[i] = Math.sin(th) * R0 * 0.88; }
+  }
+  function polyArea(X, Y) { let s = 0; for (let i = 0; i < N; i++) { const j = (i + 1) % N; s += X[i] * Y[j] - X[j] * Y[i]; } return s / 2; }
+  function resize() {
+    const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const oldHx = hx, oldHy = hy;
+    W = r.width; H = r.height; dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    hx = W / 2; hy = H * 0.55;
+    if (!inited) {
+      R0 = Math.max(70, Math.min(W * 0.33, H * 0.27, 150));
+      roundRest(); A0 = polyArea(rx, ry);
+      for (let i = 0; i < N; i++) { px[i] = hx + rx[i]; py[i] = hy + ry[i]; vx[i] = vy[i] = 0; }
+      inited = true;
+    } else { for (let i = 0; i < N; i++) { px[i] += hx - oldHx; py[i] += hy - oldHy; } }
+  }
+  function inside(x, y) {
+    let c = false;
+    for (let i = 0, j = N - 1; i < N; j = i++) {
+      if ((py[i] > y) !== (py[j] > y) && x < (px[j] - px[i]) * (y - py[i]) / (py[j] - py[i]) + px[i]) c = !c;
+    }
+    return c;
+  }
+  function nearest(x, y) { let bi = 0, bd = 1e9; for (let i = 0; i < N; i++) { const d = Math.hypot(px[i] - x, py[i] - y); if (d < bd) { bd = d; bi = i; } } return { i: bi, d: bd }; }
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+    const p = pos(e), nr = nearest(p.x, p.y), ins = inside(p.x, p.y);
+    const m = nr.d < 46 ? 'grab' : ins ? 'press' : 'push';
+    const P = { x: p.x, y: p.y, m, t0: performance.now(), s: 0, att: null };
+    if (m === 'grab') {
+      const w = [0.12, 0.35, 0.7, 1, 0.7, 0.35, 0.12];
+      P.att = w.map((wt, k) => { const j = (nr.i + k - 3 + N) % N; return { j, w: wt, ox: px[j] - p.x, oy: py[j] - p.y }; });
+    }
+    ptrs.set(e.pointerId, P);
+    if (m !== 'push') { count++; nEl.textContent = count; }
+    if (m === 'press') { sfx.squish(0.5 + 0.2 * ptrs.size); haptic(ptrs.size > 1); }
+    else if (m === 'grab') { sfx.squish(0.25); haptic(); }
+    else haptic();
+  });
+  cv.addEventListener('pointermove', e => {
+    const P = ptrs.get(e.pointerId); if (!P) return;
+    const p = pos(e); P.x = p.x; P.y = p.y;
+  });
+  function release(e) {
+    const P = ptrs.get(e.pointerId); if (!P) return;
+    ptrs.delete(e.pointerId);
+    const held = performance.now() - P.t0;
+    if (P.m === 'press') {
+      if (held < 200) { // quick slap = smash splat
+        for (let i = 0; i < N; i++) {
+          const dx = px[i] - P.x, dy = py[i] - P.y, d = Math.hypot(dx, dy) || 1, inf = Math.max(0, 1 - d / (R0 * 1.9));
+          vx[i] += dx / d * 1100 * inf; vy[i] += dy / d * 1100 * inf;
+        }
+        sfx.squish(1); sfx.boing(0.9); haptic(true);
+      } else { sfx.boing(Math.min(1, 0.3 + P.s * 0.6)); haptic(); }
+    } else if (P.m === 'grab') { sfx.boing(stretched ? 1 : 0.45); haptic(stretched); }
+  }
+  cv.addEventListener('pointerup', release);
+  cv.addEventListener('pointercancel', release);
+  const stopTouch = e => { if (e.cancelable) e.preventDefault(); };
+  cv.addEventListener('touchstart', stopTouch, { passive: false });
+  cv.addEventListener('touchmove', stopTouch, { passive: false });
+
+  function spring(i, j, k, c) {
+    const dx = px[j] - px[i], dy = py[j] - py[i], d = Math.hypot(dx, dy) || 0.001;
+    const L = Math.hypot(rx[j] - rx[i], ry[j] - ry[i]);
+    const ux = dx / d, uy = dy / d, rv = (vx[j] - vx[i]) * ux + (vy[j] - vy[i]) * uy;
+    const f = k * (d - L) + c * rv;
+    fx[i] += f * ux; fy[i] += f * uy; fx[j] -= f * ux; fy[j] -= f * uy;
+  }
+  let pressSum = 0;
+  function step(dt) {
+    let cx = 0, cy = 0, mvx = 0, mvy = 0;
+    for (let i = 0; i < N; i++) { cx += px[i]; cy += py[i]; mvx += vx[i]; mvy += vy[i]; }
+    cx /= N; cy /= N; mvx /= N; mvy /= N;
+    pressSum = 0;
+    for (const P of ptrs.values()) if (P.m === 'press') { P.s = Math.min(1.5, P.s + dt * (P.s < 1 ? 4 : 0.35)); pressSum += P.s; }
+    const clay = mode === 'clay' && reform <= 0;
+    const kS = (clay ? 5 : 58) / (1 + pressSum * 1.4);
+    const A0e = A0 * (1 + Math.min(1.1, 0.34 * pressSum));
+    const A = polyArea(px, py);
+    const pr = (A0e - A) / A0e * 7500;
+    fx.fill(0); fy.fill(0);
+    for (let i = 0; i < N; i++) { fx[i] += kS * (cx + rx[i] - px[i]); fy[i] += kS * (cy + ry[i] - py[i]); }
+    for (let i = 0; i < N; i++) { spring(i, (i + 1) % N, 1500, 16); spring(i, (i + 2) % N, 320, 4); }
+    for (let i = 0; i < N; i++) {
+      const a = (i - 1 + N) % N, b = (i + 1) % N, tx = px[b] - px[a], ty = py[b] - py[a], l = Math.hypot(tx, ty) || 1;
+      fx[i] += ty / l * pr; fy[i] += -tx / l * pr;
+    }
+    const kH = ptrs.size ? 3 : 9;
+    for (let i = 0; i < N; i++) { fx[i] += kH * (hx - cx) - 2.5 * mvx; fy[i] += kH * (hy - cy) - 2.5 * mvy; }
+    for (const P of ptrs.values()) {
+      if (P.m === 'grab') {
+        for (const t of P.att) { const j = t.j; fx[j] += t.w * (1200 * (P.x + t.ox - px[j]) - 30 * vx[j]); fy[j] += t.w * (1200 * (P.y + t.oy - py[j]) - 30 * vy[j]); }
+      } else if (P.m === 'press') {
+        for (let i = 0; i < N; i++) {
+          const dx = px[i] - P.x, dy = py[i] - P.y, d = Math.hypot(dx, dy) || 1, inf = Math.max(0, 1 - d / (R0 * 1.7));
+          fx[i] += dx / d * 2800 * P.s * inf; fy[i] += dy / d * 2800 * P.s * inf;
+        }
+      }
+    }
+    const damp = Math.exp(-(clay ? 7 : 2.4) * dt);
+    for (let i = 0; i < N; i++) {
+      vx[i] = (vx[i] + fx[i] * dt) * damp; vy[i] = (vy[i] + fy[i] * dt) * damp;
+      px[i] += vx[i] * dt; py[i] += vy[i] * dt;
+    }
+    for (const P of ptrs.values()) {
+      if (P.m !== 'push') continue;
+      const rr = 34;
+      for (let i = 0; i < N; i++) {
+        const dx = px[i] - P.x, dy = py[i] - P.y, d = Math.hypot(dx, dy);
+        if (d < rr) { const nx = d ? dx / d : 1, ny = d ? dy / d : 0; px[i] = P.x + nx * rr; py[i] = P.y + ny * rr; const vn = vx[i] * nx + vy[i] * ny; if (vn < 0) { vx[i] -= vn * nx; vy[i] -= vn * ny; } }
+      }
+    }
+    const m = 6;
+    for (let i = 0; i < N; i++) {
+      if (px[i] < m) { px[i] = m; vx[i] *= -0.3; } else if (px[i] > W - m) { px[i] = W - m; vx[i] *= -0.3; }
+      if (py[i] < m) { py[i] = m; vy[i] *= -0.3; } else if (py[i] > H - m) { py[i] = H - m; vy[i] *= -0.3; }
+    }
+    if (clay) { // plastic: the rest shape slowly takes on the current shape
+      const r = 1 - Math.exp(-2.2 * dt);
+      for (let i = 0; i < N; i++) { rx[i] += (px[i] - cx - rx[i]) * r; ry[i] += (py[i] - cy - ry[i]) * r; }
+    }
+    if (reform > 0) reform -= dt;
+  }
+
+  function blobPath() {
+    ctx.beginPath();
+    ctx.moveTo((px[N - 1] + px[0]) / 2, (py[N - 1] + py[0]) / 2);
+    for (let i = 0; i < N; i++) { const j = (i + 1) % N; ctx.quadraticCurveTo(px[i], py[i], (px[i] + px[j]) / 2, (py[i] + py[j]) / 2); }
+    ctx.closePath();
+  }
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, cx = 0, cy = 0;
+    for (let i = 0; i < N; i++) { cx += px[i]; cy += py[i]; if (px[i] < minX) minX = px[i]; if (px[i] > maxX) maxX = px[i]; if (py[i] < minY) minY = py[i]; if (py[i] > maxY) maxY = py[i]; }
+    cx /= N; cy /= N;
+    const bw = maxX - minX, bh = maxY - minY;
+    let maxD = 0; for (let i = 0; i < N; i++) maxD = Math.max(maxD, Math.hypot(px[i] - cx, py[i] - cy));
+    const stretch = maxD / R0;
+    // shadow
+    ctx.save(); ctx.translate(cx, maxY + 8); ctx.scale(1, 0.11);
+    ctx.beginPath(); ctx.arc(0, 0, bw * 0.46, 0, Math.PI * 2); ctx.fillStyle = 'rgba(30,34,51,0.12)'; ctx.fill(); ctx.restore();
+    // body
+    blobPath();
+    const g = ctx.createRadialGradient(cx - bw * 0.2, minY + bh * 0.28, 4, cx, cy, Math.max(bw, bh) * 0.75);
+    g.addColorStop(0, pal[0]); g.addColorStop(0.5, pal[1]); g.addColorStop(1, pal[2]);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.save(); blobPath(); ctx.clip();
+    // glossy highlight
+    const hr = Math.min(bw, bh) * 0.28, hx2 = cx - bw * 0.2, hy2 = minY + bh * 0.24;
+    const hg = ctx.createRadialGradient(hx2, hy2, 0, hx2, hy2, hr);
+    hg.addColorStop(0, 'rgba(255,255,255,0.45)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hg; ctx.fillRect(hx2 - hr, hy2 - hr, hr * 2, hr * 2);
+    // finger dents
+    for (const P of ptrs.values()) {
+      if (P.m === 'push') continue;
+      const s = P.m === 'press' ? Math.min(1, P.s) : 0.5, r = (P.m === 'press' ? 40 + 26 * s : 22);
+      const dg = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, r * 1.5);
+      dg.addColorStop(0, 'rgba(40,10,0,' + (0.22 * s).toFixed(3) + ')'); dg.addColorStop(0.6, 'rgba(40,10,0,' + (0.08 * s).toFixed(3) + ')'); dg.addColorStop(1, 'rgba(40,10,0,0)');
+      ctx.fillStyle = dg; ctx.fillRect(P.x - r * 1.5, P.y - r * 1.5, r * 3, r * 3);
+      const rg = ctx.createRadialGradient(P.x - r * 0.35, P.y - r * 0.35, 0, P.x - r * 0.35, P.y - r * 0.35, r * 0.7);
+      rg.addColorStop(0, 'rgba(255,255,255,' + (0.18 * s).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = rg; ctx.fillRect(P.x - r * 1.1, P.y - r * 1.1, r * 1.4, r * 1.4);
+    }
+    ctx.restore();
+    // face
+    const squash = (bw / Math.max(1, bh)) / 1.27 - 1;
+    const closed = pressSum > 0.25 || squash > 0.45 || stretch > 1.55;
+    const fcx = cx, fcy = cy - bh * 0.06;
+    const ex = Math.max(14, Math.min(46, bw * 0.17)), es = Math.max(4, Math.min(11, Math.min(bw, bh) * 0.055));
+    ctx.fillStyle = '#1E2233'; ctx.strokeStyle = '#1E2233'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2.5, es * 0.55);
+    for (const s of [-1, 1]) {
+      const x = fcx + s * ex, y = fcy;
+      if (closed) { ctx.beginPath(); ctx.moveTo(x - es * 1.2, y - es * 0.3); ctx.quadraticCurveTo(x, y + es * 1.1, x + es * 1.2, y - es * 0.3); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.ellipse(x, y, es * 0.8, es, 0, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = 'rgba(255,120,150,0.55)'; ctx.beginPath(); ctx.ellipse(fcx + s * ex * 1.55, fcy + es * 1.9, es * 1.3, es * 0.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#1E2233';
+    }
+    const my = fcy + es * 2.6;
+    ctx.beginPath();
+    if (stretch > 1.45) { ctx.ellipse(fcx, my + es * 0.4, es * 0.9, es * 1.3, 0, 0, Math.PI * 2); ctx.fill(); }
+    else if (pressSum > 0.25) { const w = es * 2.4; ctx.moveTo(fcx - w, my); ctx.quadraticCurveTo(fcx - w / 2, my - es, fcx, my); ctx.quadraticCurveTo(fcx + w / 2, my + es, fcx + w, my); ctx.stroke(); }
+    else { const w = es * 2; ctx.moveTo(fcx - w, my - es * 0.3); ctx.quadraticCurveTo(fcx, my + es * 1.6, fcx + w, my - es * 0.3); ctx.stroke(); }
+    // stretch feedback
+    if (stretch > 1.6 && !stretched) { stretched = true; sfx.creak(); haptic(); }
+    else if (stretch < 1.35) stretched = false;
+    const md = ptrs.size >= 3 ? 'Ahh, all the fingers' : stretch > 1.5 ? 'Stretchy!' : pressSum > 1 ? 'Squeeeeeze' : pressSum > 0.2 ? 'Mmm, squish' : count === 0 ? 'Give me a squeeze' : mode === 'clay' ? 'Mold me' : 'Boing!';
+    if (md !== mood) { mood = md; moodEl.textContent = md; }
+  }
+  screens.squishy = {
+    show() { resize(); },
+    layout: resize,
+    hide() { ptrs.clear(); },
+    tick(dt) {
+      if (!W) resize(); if (!W) return;
+      const n = Math.max(1, Math.ceil(dt / (1 / 240))), h = dt / n;
+      for (let k = 0; k < n; k++) step(h);
+      draw();
+    }
+  };
+})();
+
+/* ---------- start ---------- */
+route();
+requestAnimationFrame(frame);
+
+try {
+  let top = true; try { top = window.self === window.top; } catch (e) { top = false; }
+  if ('serviceWorker' in navigator && top && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+} catch (e) {}
+}
+</script>
+</body>
+</html>
