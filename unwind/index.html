@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Unwind</title>
-<meta name="claude:search" content="Unwind is a mobile anti-stress toy box web app. You pick a toy from a home screen of cards and play with a pop-it, a fidget spinner, bubble wrap, a board of click switches, a breathing orb and a multi-touch squishy blob you can smash, stretch and mold. It has a soft pastel look with rounded type, synthesized sounds and haptics, like a fidget toy or stress ball app.">
+<meta name="claude:search" content="Unwind is a mobile anti-stress toy box web app. You pick a toy from a home screen of cards and play with a pop-it, a fidget spinner, bubble wrap, a board of click switches, a breathing orb and a multi-touch squishy blob you can smash, stretch and mold. A beat-the-boss game turns a photo into a rubbery cartoon head that reacts to slaps, pies and water balloons. It has a soft pastel look with rounded type, synthesized sounds and haptics, like a fidget toy or stress ball app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -44,6 +44,7 @@ button:focus-visible{outline:3px solid #6B4FD8;outline-offset:2px}
 .cards{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
 .card{border-radius:26px;background:#fff;padding:16px;display:flex;flex-direction:column;gap:10px;text-align:left;box-shadow:0 1px 3px rgba(30,34,51,.06);transition:transform .12s}
 .card:active{transform:scale(.97)}
+.card.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px}
 .ico{width:72px;height:72px;border-radius:22px;display:flex;align-items:center;justify-content:center}
 .card b{font-size:18px;font-weight:800;display:block}
 .card span{font-size:13px;font-weight:600;color:var(--muted);line-height:1.3;display:block}
@@ -66,6 +67,10 @@ button:focus-visible{outline:3px solid #6B4FD8;outline-offset:2px}
   </div>
   <div class="install" id="install" hidden>To install: tap Share, then “Add to Home Screen”.</div>
   <div class="cards">
+    <button class="card wide" data-go="boss">
+      <div class="ico" style="background:#DDE3EE"><svg width="50" height="50" viewBox="0 0 50 50" aria-hidden="true"><ellipse cx="25" cy="20" rx="12" ry="14" fill="#F1C6A4"/><path d="M13 17c1-8 23-8 24 0-3-3-6-4-12-4s-9 1-12 4z" fill="#8E8E96"/><circle cx="20.5" cy="20" r="1.8" fill="#1E2233"/><circle cx="29.5" cy="20" r="1.8" fill="#1E2233"/><path d="M21 27q4-2 8 0" stroke="#8B3A3A" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8 50c1-9 8-13 17-13s16 4 17 13z" fill="#2D3A5C"/><path d="M22 37h6l-1 3 2 10h-8l2-10z" fill="#C8323C"/></svg></div>
+      <div><b>Beat the boss</b><span>Add your boss's photo and let off steam. The photo stays on your phone.</span></div>
+    </button>
     <button class="card" data-go="pop">
       <div class="ico" style="background:#FFE0E9"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="13" cy="13" r="8" fill="#F06A97"/><circle cx="31" cy="13" r="8" fill="#FFB347"/><circle cx="13" cy="31" r="8" fill="#4FC3A1"/><circle cx="31" cy="31" r="8" fill="#7C8CF8"/></svg></div>
       <div><b>Pop-it</b><span>Press every bubble, then flip it.</span></div>
@@ -265,6 +270,72 @@ button:focus-visible{outline:3px solid #6B4FD8;outline-offset:2px}
       <div class="sw" id="sq-sw" role="group" aria-label="Colour"></div>
     </div>
     <p class="note">Press inside to smash · grab the edge to stretch · push from outside to dent. Try two or more fingers.</p>
+  </div>
+</section>
+
+<style>
+#s-boss{background:#E9EEF5}#s-boss .note{color:#4A5366}
+#bs-intro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 28px;text-align:center}
+#bs-intro h3{margin:0;font-size:30px;font-weight:900;line-height:1.1}
+#bs-intro p{margin:0;font-size:16px;font-weight:600;color:#4A5366;max-width:330px}
+#bs-intro .cta{max-width:330px;display:flex;align-items:center;justify-content:center}
+.ghost{height:48px;padding:0 20px;border-radius:24px;background:#fff;font-weight:800;font-size:16px;box-shadow:0 1px 3px rgba(30,34,51,.08)}
+.lnk{font-size:14px;font-weight:700;color:#4A5366;text-decoration:underline;height:44px}
+#bs-setup,#bs-game{flex:1;display:flex;flex-direction:column;min-height:0}
+#bs-scv,#bs-stage{flex:1;position:relative;touch-action:none;min-height:0;overflow:hidden}
+#bs-scv canvas,#bs-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#bs-stage canvas{pointer-events:none}
+#bs-status{text-align:center;font-size:14px;font-weight:700;color:#4A5366;padding:10px 20px 0;min-height:48px}
+.row2{display:flex;gap:10px;padding:8px 20px 0}.row2>*{flex:1}
+.meter{display:flex;align-items:center;gap:10px;padding:12px 20px 0;flex:none}
+.meter span{font-size:13px;font-weight:800;color:#4A5366;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{flex:1;height:14px;border-radius:7px;background:#fff;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.bar i{display:block;height:100%;width:0;background:#E0603A;border-radius:7px;transition:width .25s}
+#bs-wipe{position:absolute;right:14px;bottom:12px;z-index:2}
+.props{display:flex;justify-content:center;gap:6px;padding:8px 12px 0;flex:none}
+.prop{flex:1 1 0;max-width:68px;height:66px;border-radius:18px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:800;color:#4A5366;box-shadow:0 1px 3px rgba(30,34,51,.08)}
+.prop[aria-pressed=true]{background:#1E2233;color:#fff}
+.prop svg{width:30px;height:30px}
+</style>
+<section class="screen" id="s-boss" aria-label="Beat the boss">
+  <div class="top">
+    <button class="rnd" data-go="home" aria-label="Back to toys"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h2>Beat the boss</h2>
+    <button class="rnd" id="bs-change" aria-label="Change face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+  </div>
+
+  <div id="bs-intro">
+    <svg width="120" height="120" viewBox="0 0 50 50" aria-hidden="true"><ellipse cx="25" cy="20" rx="12" ry="14" fill="#F1C6A4"/><path d="M13 17c1-8 23-8 24 0-3-3-6-4-12-4s-9 1-12 4z" fill="#8E8E96"/><circle cx="20.5" cy="20" r="1.8" fill="#1E2233"/><circle cx="29.5" cy="20" r="1.8" fill="#1E2233"/><path d="M21 27q4-2 8 0" stroke="#8B3A3A" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8 50c1-9 8-13 17-13s16 4 17 13z" fill="#2D3A5C"/><path d="M22 37h6l-1 3 2 10h-8l2-10z" fill="#C8323C"/></svg>
+    <h3>Beat the boss</h3>
+    <p>Pick a photo of your boss. Unwind finds the face and turns it into a rubbery head that reacts to every hit. The photo stays on this phone and is never uploaded.</p>
+    <label class="cta" for="bs-file" style="background:#E0603A">Choose a photo</label>
+    <input type="file" id="bs-file" accept="image/*" hidden>
+    <button class="ghost" id="bs-sample">Try a sample boss</button>
+    <button class="lnk" id="bs-back" hidden>Back to my boss</button>
+    <button class="lnk" id="bs-forget" hidden>Forget the saved photo</button>
+  </div>
+
+  <div id="bs-setup" hidden>
+    <div id="bs-scv"><canvas id="bs-sc" aria-label="Photo framing. Drag to move, pinch to zoom and turn, drag the dots onto the eyes and mouth."></canvas></div>
+    <div id="bs-status" aria-live="polite">Loading…</div>
+    <div class="row2"><button class="ghost" id="bs-cancel">Back</button><button class="cta" id="bs-use" style="background:#E0603A">Use this face</button></div>
+  </div>
+
+  <div id="bs-game" hidden>
+    <div class="meter"><span>Stress relieved</span><div class="bar"><i id="bs-bar"></i></div><span id="bs-pct">0%</span></div>
+    <div id="bs-stage">
+      <canvas id="bs-bg"></canvas><canvas id="bs-gl"></canvas><canvas id="bs-fx"></canvas>
+      <button class="ghost" id="bs-wipe" hidden>Wipe face</button>
+    </div>
+    <div class="props" role="group" aria-label="Props">
+      <button class="prop" data-prop="hand" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 26V13a2 2 0 0 1 4 0v-4a2 2 0 0 1 4 0v-1a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v10c0 4-3 7-7 7h-2c-3 0-5-1-7-3l-4-5a2 2 0 0 1 3-3z" fill="#fff" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Slap</button>
+      <button class="prop" data-prop="chicken" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="13" cy="19" rx="10" ry="5" fill="#FFE14D" stroke="currentColor" stroke-width="1.5" transform="rotate(-30 13 19)"/><circle cx="23" cy="9" r="4" fill="#FFE14D" stroke="currentColor" stroke-width="1.5"/><path d="M21 5l1-3 2 2 2-1-1 3z" fill="#E8403A"/><path d="M27 9l3 1-3 1z" fill="#FF8A3D"/></svg>Chicken</button>
+      <button class="prop" data-prop="pie" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="20" rx="13" ry="6" fill="#C98B4A" stroke="currentColor" stroke-width="1.5"/><path d="M4 18c0-5 6-8 12-8s12 3 12 8c-3 2-8 3-12 3s-9-1-12-3z" fill="#FFF3D6" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="11" r="2" fill="#E8403A"/></svg>Pie</button>
+      <button class="prop" data-prop="balloon" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="13" rx="9" ry="10" fill="#5FA8F0" stroke="currentColor" stroke-width="1.5"/><path d="M14 23h4l-2 3z" fill="#5FA8F0" stroke="currentColor" stroke-width="1.2"/><ellipse cx="12.5" cy="9" rx="2" ry="3" fill="#fff" opacity=".7"/></svg>Water</button>
+      <button class="prop" data-prop="bat" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 28l3 1 14-17c2-2 4-5 4-7s-3-2-5 0L4 25z" fill="#FF8A3D" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Foam bat</button>
+      <button class="prop" data-prop="ball" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="#F06A97" stroke="currentColor" stroke-width="1.5"/><ellipse cx="12" cy="11" rx="3" ry="2" fill="#fff" opacity=".7"/></svg>Ball</button>
+    </div>
+    <p class="note" style="padding:8px 16px 0">Tap to hit · swipe across the face to slap · hold and drag to stretch it.</p>
   </div>
 </section>
 
@@ -826,6 +897,644 @@ function frame(now) {
       for (let k = 0; k < n; k++) step(h);
       draw();
     }
+  };
+})();
+
+/* ---------- beat the boss ---------- */
+(() => {
+  const TW = 512, TH = 640;
+  const vIntro = $('#bs-intro'), vSetup = $('#bs-setup'), vGame = $('#bs-game');
+  let boss = null, mode = 'intro';
+  const bsfx = {
+    slap() { noise(0.07, 0.9, 'highpass', 1100, null, 0.7); tone('sine', 150, 60, 0.09, 0.45); },
+    squeak() { tone('sawtooth', 650, 1400, 0.09, 0.12); tone('sawtooth', 1400, 520, 0.32, 0.1, 0.09); },
+    splat() { noise(0.28, 0.75, 'lowpass', 1000, 180, 1); tone('sine', 120, 45, 0.16, 0.4); },
+    splash() { noise(0.4, 0.5, 'bandpass', 1900, 450, 0.8); for (let i = 0; i < 4; i++) tone('sine', 900 + Math.random() * 700, 1800, 0.05, 0.06, 0.08 + i * 0.07); },
+    bonk() { tone('triangle', 280, 110, 0.14, 0.6); noise(0.04, 0.5, 'bandpass', 900, null, 2); },
+    whoosh() { noise(0.16, 0.22, 'bandpass', 500, 2600, 1.2); },
+    oof() { tone('sine', 190, 85, 0.16, 0.4); },
+    win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone('sine', f, null, 0.35, 0.18, i * 0.12)); }
+  };
+  const ouch = ['Ow!', 'Hey!', "Let's take this offline!", 'Per my last email…', 'Is this about the deadline?', "I'll circle back!", 'Not the hair!', "Let's put a pin in it!", 'Great feedback!', 'Who approved this?!', 'OK, OK, leave early!', 'Noted!'];
+  const idle = ['Got a minute?', 'Quick sync?', 'Can you stay late?', 'Small change request…', 'Just one more slide…', 'Per my calendar invite…', 'Let me play devil’s advocate…'];
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  function showView(v) {
+    mode = v;
+    vIntro.hidden = v !== 'intro'; vSetup.hidden = v !== 'setup'; vGame.hidden = v !== 'game';
+    $('#bs-change').style.visibility = v === 'game' ? 'visible' : 'hidden';
+    $('#bs-back').hidden = !(v === 'intro' && boss);
+    $('#bs-forget').hidden = !(v === 'intro' && boss && !boss.sample);
+    if (v === 'game') game.start(); else game.stop();
+    if (v === 'setup') setup.resize();
+  }
+
+  /* persistence: only on this device */
+  function saveBoss() {
+    if (!boss || boss.sample) return;
+    try { localStorage.setItem('unwind-boss', JSON.stringify({ img: boss.tex.toDataURL('image/png'), eyeL: boss.eyeL, eyeR: boss.eyeR, mouth: boss.mouth })); } catch (e) {}
+  }
+  function loadBoss() {
+    try {
+      const d = JSON.parse(localStorage.getItem('unwind-boss') || 'null'); if (!d) return Promise.resolve(null);
+      return new Promise(res => {
+        const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = TW; c.height = TH; c.getContext('2d').drawImage(im, 0, 0); res(makeBoss(c, d.eyeL, d.eyeR, d.mouth)); }; im.onerror = () => res(null); im.src = d.img;
+      });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function makeBoss(tex, eyeL, eyeR, mouth, sample) {
+    const ctx = tex.getContext('2d');
+    const samp = (u, v) => { try { const d = ctx.getImageData(Math.round(u * TW) - 6, Math.round(v * TH) - 6, 12, 12).data; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } return n ? [r / n / 255, g / n / 255, b / n / 255] : null; } catch (e) { return null; } };
+    const ed = Math.hypot((eyeR.u - eyeL.u) * TW, (eyeR.v - eyeL.v) * TH);
+    const a = samp(eyeL.u, eyeL.v + 0.45 * ed / TH), b = samp(eyeR.u, eyeR.v + 0.45 * ed / TH);
+    const skin = a && b ? a.map((x, i) => (x + b[i]) / 2) : (a || b || [0.92, 0.76, 0.65]);
+    return { tex, eyeL, eyeR, mouth, skin, sample: !!sample };
+  }
+
+  /* sample boss, drawn here so nobody real is needed to try it */
+  function sampleBoss() {
+    const c = document.createElement('canvas'); c.width = TW; c.height = TH; const x = c.getContext('2d');
+    x.fillStyle = '#8E8E96';
+    x.beginPath(); x.ellipse(256 - 168, 290, 52, 90, 0, 0, 7); x.ellipse(256 + 168, 290, 52, 90, 0, 0, 7); x.fill();
+    x.fillStyle = '#E8B48F'; x.beginPath(); x.ellipse(256 - 190, 370, 30, 50, 0, 0, 7); x.ellipse(256 + 190, 370, 30, 50, 0, 0, 7); x.fill();
+    const g = x.createRadialGradient(220, 280, 20, 256, 360, 280); g.addColorStop(0, '#F8D6BA'); g.addColorStop(1, '#E3AE8A');
+    x.fillStyle = g; x.beginPath(); x.ellipse(256, 360, 190, 250, 0, 0, 7); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.ellipse(200, 170, 60, 30, -0.4, 0, 7); x.fill();
+    x.fillStyle = '#3B3B44';
+    for (const s of [-1, 1]) { x.save(); x.translate(256 + s * 76, 300); x.rotate(s * 0.18); x.beginPath(); x.roundRect(-44, -9, 88, 18, 9); x.fill(); x.restore(); }
+    for (const s of [-1, 1]) {
+      x.fillStyle = '#fff'; x.beginPath(); x.ellipse(256 + s * 76, 345, 30, 20, 0, 0, 7); x.fill();
+      x.fillStyle = '#2A2A33'; x.beginPath(); x.arc(256 + s * 76 - s * 4, 347, 11, 0, 7); x.fill();
+      x.strokeStyle = '#2A2A33'; x.lineWidth = 7; x.beginPath(); x.roundRect(256 + s * 76 - 52, 345 - 36, 104, 72, 18); x.stroke();
+    }
+    x.beginPath(); x.moveTo(256 - 24, 340); x.quadraticCurveTo(256, 328, 256 + 24, 340); x.stroke();
+    x.fillStyle = '#D99B78'; x.beginPath(); x.ellipse(256, 410, 26, 34, 0, 0, 7); x.fill();
+    x.fillStyle = '#5A5560'; x.beginPath(); x.ellipse(226, 458, 42, 17, 0.15, 0, 7); x.ellipse(286, 458, 42, 17, -0.15, 0, 7); x.fill();
+    x.strokeStyle = '#8B3A3A'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(222, 494); x.quadraticCurveTo(256, 484, 290, 494); x.stroke();
+    return makeBoss(c, { u: 180 / TW, v: 345 / TH }, { u: 332 / TW, v: 345 / TH }, { u: 256 / TW, v: 490 / TH }, true);
+  }
+
+  /* on-device face finder (face-api, tiny models, loaded only when needed) */
+  let faLoad = null;
+  function loadFA() {
+    if (faLoad) return faLoad;
+    const script = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    faLoad = Promise.all([script('vendor/face-api.js'), script('vendor/models.js')])
+      .then(async () => {
+        const fa = window.faceapi, M = window.UNWIND_FACE_MODELS;
+        try { await fa.tf.ready(); } catch (e) {}
+        const wm = m => { const bin = atob(m.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return fa.tf.io.decodeWeights(u8.buffer, m.weights); };
+        fa.nets.tinyFaceDetector.loadFromWeightMap(await wm(M.tfd));
+        fa.nets.faceLandmark68TinyNet.loadFromWeightMap(await wm(M.lm));
+        return fa;
+      });
+    faLoad.catch(() => { faLoad = null; });
+    return faLoad;
+  }
+  async function findFace(canvas) {
+    try {
+      const fa = await Promise.race([loadFA(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 25000))]);
+      let det = null;
+      for (const size of [416, 608, 320]) {
+        det = await fa.detectSingleFace(canvas, new fa.TinyFaceDetectorOptions({ inputSize: size, scoreThreshold: 0.3 })).withFaceLandmarks(true);
+        if (det) break;
+      }
+      if (!det) return null;
+      const lm = det.landmarks, c = pts => pts.reduce((a, p) => ({ x: a.x + p.x / pts.length, y: a.y + p.y / pts.length }), { x: 0, y: 0 });
+      let a = c(lm.getLeftEye()), b = c(lm.getRightEye()); if (a.x > b.x) [a, b] = [b, a];
+      return { eL: a, eR: b, m: c(lm.getMouth()) };
+    } catch (e) { console.warn('Face finder unavailable:', e); return null; }
+  }
+
+  /* framing step */
+  const setup = (() => {
+    const cv = $('#bs-sc'), ctx = cv.getContext('2d'), st = $('#bs-status');
+    let W = 0, H = 0, dpr = 1, src = null, P = { x: 0, y: 0 }, s = 1, r = 0, Cv = { x: 0, y: 0 }, rxv = 100, ryv = 125, mk = [], busy = false;
+    const ptr = new Map(); let ges = null;
+    const toView = p => { const dx = p.x - P.x, dy = p.y - P.y, c = Math.cos(r), n = Math.sin(r); return { x: Cv.x + s * (c * dx - n * dy), y: Cv.y + s * (n * dx + c * dy) }; };
+    const toSrc = v => { const dx = (v.x - Cv.x) / s, dy = (v.y - Cv.y) / s, c = Math.cos(-r), n = Math.sin(-r); return { x: P.x + c * dx - n * dy, y: P.y + n * dx + c * dy }; };
+    function resize() {
+      const b = cv.getBoundingClientRect(); if (!b.width || !b.height) return;
+      const keep = src && W ? { P: { ...P }, mk: mk.map(m => ({ ...m })), rel: s / ryv } : null;
+      W = b.width; H = b.height; dpr = Math.min(3, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      Cv = { x: W / 2, y: H * 0.5 }; ryv = Math.min(H * 0.42, W * 0.40 / 0.8); rxv = ryv * 0.8;
+      if (keep) { P = keep.P; mk = keep.mk; s = keep.rel * ryv; }
+      draw();
+    }
+    function defaults() {
+      s = Math.max(2 * rxv / src.width, 2 * ryv / src.height); r = 0; P = { x: src.width / 2, y: src.height / 2 };
+      mk = [toSrc({ x: Cv.x - 0.36 * rxv, y: Cv.y - 0.06 * ryv }), toSrc({ x: Cv.x + 0.36 * rxv, y: Cv.y - 0.06 * ryv }), toSrc({ x: Cv.x, y: Cv.y + 0.42 * ryv })];
+    }
+    function place(f) {
+      const E = { x: (f.eL.x + f.eR.x) / 2, y: (f.eL.y + f.eR.y) / 2 }, d = Math.hypot(f.m.x - E.x, f.m.y - E.y);
+      r = -Math.atan2(f.eR.y - f.eL.y, f.eR.x - f.eL.x); s = ryv / (1.85 * d);
+      P = { x: E.x + (f.m.x - E.x) * 0.075, y: E.y + (f.m.y - E.y) * 0.075 }; mk = [f.eL, f.eR, f.m];
+    }
+    async function open(img) {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+      src = document.createElement('canvas'); src.width = Math.round((img.naturalWidth || img.width) * k); src.height = Math.round((img.naturalHeight || img.height) * k);
+      src.getContext('2d').drawImage(img, 0, 0, src.width, src.height);
+      showView('setup'); resize(); defaults(); draw();
+      busy = true; st.textContent = 'Looking for a face…';
+      const f = await findFace(src); busy = false;
+      if (mode !== 'setup') return;
+      if (f) { place(f); st.textContent = 'Found a face. Move the dots if they are off, then tap Use this face.'; }
+      else st.textContent = 'No face found. Drag and pinch to fit the face in the oval, then drag the dots onto the eyes and mouth.';
+      draw();
+    }
+    function draw() {
+      if (!W) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#1E2233'; ctx.fillRect(0, 0, W, H);
+      if (!src) return;
+      const img = () => { ctx.save(); ctx.translate(Cv.x, Cv.y); ctx.rotate(r); ctx.scale(s, s); ctx.translate(-P.x, -P.y); ctx.drawImage(src, 0, 0); ctx.restore(); };
+      ctx.globalAlpha = 0.4; img(); ctx.globalAlpha = 1;
+      ctx.save(); ctx.beginPath(); ctx.ellipse(Cv.x, Cv.y, rxv, ryv, 0, 0, 7); ctx.clip(); img(); ctx.restore();
+      ctx.setLineDash([8, 7]); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.ellipse(Cv.x, Cv.y, rxv, ryv, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      mk.forEach((m, i) => {
+        const v = toView(m), col = i < 2 ? '#4FC3F7' : '#FF7AA8';
+        ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.fillStyle = 'rgba(30,34,51,.25)';
+        ctx.beginPath(); ctx.arc(v.x, v.y, 15, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(v.x, v.y, 3.5, 0, 7); ctx.fill();
+        ctx.font = '800 12px ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+        ctx.fillText(i < 2 ? 'eye' : 'mouth', v.x, v.y - 21);
+      });
+    }
+    const pos = e => { const b = cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+    function startPinch() { const [a, b] = [...ptr.values()]; ges = { type: 'pinch', mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, d: Math.hypot(b.x - a.x, b.y - a.y) || 1, ang: Math.atan2(b.y - a.y, b.x - a.x) }; }
+    cv.addEventListener('pointerdown', e => {
+      if (!src) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      const p = pos(e); ptr.set(e.pointerId, p);
+      if (ptr.size === 1) {
+        let hit = -1, bd = 34; mk.forEach((m, i) => { const v = toView(m), d = Math.hypot(v.x - p.x, v.y - p.y); if (d < bd) { bd = d; hit = i; } });
+        ges = hit >= 0 ? { type: 'mk', i: hit, id: e.pointerId } : { type: 'pan', id: e.pointerId, last: p };
+      } else if (ptr.size === 2) startPinch();
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!ptr.has(e.pointerId) || !ges) return;
+      const p = pos(e); ptr.set(e.pointerId, p);
+      if (ges.type === 'mk' && ges.id === e.pointerId) mk[ges.i] = toSrc(p);
+      else if (ges.type === 'pan' && ges.id === e.pointerId) { const a = toSrc(ges.last), b = toSrc(p); P.x -= b.x - a.x; P.y -= b.y - a.y; ges.last = p; }
+      else if (ges.type === 'pinch' && ptr.size >= 2) {
+        const [a, b] = [...ptr.values()], mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, d = Math.hypot(b.x - a.x, b.y - a.y) || 1, ang = Math.atan2(b.y - a.y, b.x - a.x);
+        const anchor = toSrc(ges.mid);
+        s = Math.max(0.02, Math.min(40, s * d / ges.d)); r += ang - ges.ang;
+        const q = toSrc(mid); P.x += anchor.x - q.x; P.y += anchor.y - q.y;
+        ges.mid = mid; ges.d = d; ges.ang = ang;
+      }
+      draw();
+    });
+    const up = e => {
+      ptr.delete(e.pointerId);
+      if (ptr.size === 1) { const [id, p] = [...ptr.entries()][0]; ges = { type: 'pan', id, last: p }; }
+      else if (!ptr.size) ges = null;
+    };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('wheel', e => { if (!src) return; e.preventDefault(); const p = pos(e), a = toSrc(p); s *= Math.exp(-e.deltaY * 0.0015); const q = toSrc(p); P.x += a.x - q.x; P.y += a.y - q.y; draw(); }, { passive: false });
+    function bake() {
+      const t = document.createElement('canvas'); t.width = TW; t.height = TH; const x = t.getContext('2d');
+      x.translate(TW / 2, TH / 2); x.scale(TW / (2 * rxv), TH / (2 * ryv)); x.rotate(r); x.scale(s, s); x.translate(-P.x, -P.y); x.drawImage(src, 0, 0);
+      const uv = p => { const v = toView(p); return { u: (v.x - Cv.x) / (2 * rxv) + 0.5, v: (v.y - Cv.y) / (2 * ryv) + 0.5 }; };
+      let [a, b, m] = mk.map(uv); if (a.u > b.u) [a, b] = [b, a];
+      return makeBoss(t, a, b, m);
+    }
+    $('#bs-use').addEventListener('click', () => { if (!src) return; boss = bake(); saveBoss(); haptic(true); showView('game'); });
+    $('#bs-cancel').addEventListener('click', () => showView('intro'));
+    return { open, resize, draw };
+  })();
+
+  $('#bs-file').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => { setup.open(im); URL.revokeObjectURL(url); };
+    im.onerror = () => { URL.revokeObjectURL(url); $('#bs-status').textContent = 'That file could not be opened as a photo.'; };
+    im.src = url;
+  });
+  $('#bs-sample').addEventListener('click', () => { boss = sampleBoss(); showView('game'); });
+  $('#bs-back').addEventListener('click', () => showView('game'));
+  $('#bs-forget').addEventListener('click', () => { try { localStorage.removeItem('unwind-boss'); } catch (e) {} boss = null; showView('intro'); });
+  $('#bs-change').addEventListener('click', () => showView('intro'));
+
+  /* the game: rubber head (WebGL mesh warp) on a drawn office body */
+  const game = (() => {
+    const stage = $('#bs-stage'), bg = $('#bs-bg'), glc = $('#bs-gl'), fx = $('#bs-fx');
+    const bctx = bg.getContext('2d'), fctx = fx.getContext('2d');
+    const GX = 40, GY = 50, NV = (GX + 1) * (GY + 1);
+    const uvA = new Float32Array(NV * 2), posA = new Float32Array(NV * 2);
+    let gl = null, prog = null, L = {}, vbuf, ubuf, ibuf, nIdx = 0, tFace, tOv, glOK = true;
+    let W = 0, H = 0, dpr = 1, running = false, HC = { x: 0, y: 0 }, HW = 200, HH = 250, F = null, curTex = null;
+    const h = { x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, q: 0, vq: 0, jx: 0, jy: 0, vjx: 0, vjy: 0, pvx: 0, pvy: 0 };
+    let impacts = [], springs = [], marks = [], texts = [], parts = [], sprites = [];
+    const grabs = new Map(), ptr = new Map();
+    let squint = 0, blink = 0, blinkT = 2.5, mOpen = 0, brow = 0, speech = null, idleT = 5, lastHit = -9, clock = 0;
+    let meter = 0, recent = [], dizzy = 0, celebrated = false, prop = 'hand';
+    const ov = document.createElement('canvas'); ov.width = 256; ov.height = 320; const octx = ov.getContext('2d');
+    const cream = document.createElement('canvas'); cream.width = 256; cream.height = 320; const cctx = cream.getContext('2d');
+    const water = document.createElement('canvas'); water.width = 256; water.height = 320; const wctx = water.getContext('2d');
+    let wetA = 0, ovDirty = true, hasCream = false;
+
+    const VS = 'attribute vec2 aP;attribute vec2 aU;uniform vec2 uR;varying vec2 vU;void main(){vU=aU;vec2 c=aP/uR*2.0-1.0;gl_Position=vec4(c.x,-c.y,0.0,1.0);}';
+    const FS = `precision mediump float;varying vec2 vU;uniform sampler2D uT;uniform sampler2D uO;uniform vec4 uM;uniform float uOpen;uniform vec4 uE1;uniform vec4 uE2;uniform float uB;uniform vec3 uS;uniform vec4 uK[6];
+float lid(vec4 e){vec2 d=(vU-e.xy)/e.zw;return 1.0-smoothstep(0.55,1.0,length(d));}
+float lash(vec4 e){vec2 d=(vU-e.xy)/e.zw;return (1.0-smoothstep(0.0,0.16,abs(d.y)))*(1.0-smoothstep(0.75,1.0,abs(d.x)));}
+void main(){vec2 d=(vU-0.5)/0.5;float r=length(d);float mask=1.0-smoothstep(0.92,1.0,r);
+vec4 c=texture2D(uT,vU);
+vec2 m=(vU-uM.xy)/uM.zw;float mm=1.0-smoothstep(0.55,1.0,length(m));
+vec3 ins=mix(vec3(0.20,0.03,0.05),vec3(0.62,0.18,0.20),smoothstep(0.1,0.9,m.y));
+c.rgb=mix(c.rgb,ins,mm*uOpen);
+float b=smoothstep(0.55,0.95,uB);
+c.rgb=mix(c.rgb,uS*0.93,max(lid(uE1),lid(uE2))*b);
+c.rgb=mix(c.rgb,vec3(0.16,0.10,0.10),max(lash(uE1),lash(uE2))*b*0.85);
+for(int i=0;i<6;i++){vec4 k=uK[i];float dd=length((vU-k.xy)/vec2(0.8,1.0))/max(k.z,0.001);c.rgb=mix(c.rgb,vec3(0.96,0.36,0.36),(1.0-smoothstep(0.0,1.0,dd))*k.w*0.42);}
+vec4 o=texture2D(uO,vU);c.rgb=mix(c.rgb,o.rgb,o.a);
+float a=mask*c.a;gl_FragColor=vec4(c.rgb*a,a);}`;
+
+    function initGL() {
+      gl = glc.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true }) || glc.getContext('experimental-webgl');
+      if (!gl) return false;
+      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      ['aP', 'aU'].forEach(n => L[n] = gl.getAttribLocation(prog, n));
+      ['uR', 'uT', 'uO', 'uM', 'uOpen', 'uE1', 'uE2', 'uB', 'uS', 'uK'].forEach(n => L[n] = gl.getUniformLocation(prog, n));
+      let k = 0; for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) { uvA[k++] = i / GX; uvA[k++] = j / GY; }
+      const idx = new Uint16Array(GX * GY * 6); k = 0;
+      for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) { const a = j * (GX + 1) + i, b = a + 1, c = a + GX + 1, d = c + 1; idx.set([a, b, c, b, d, c], k); k += 6; }
+      nIdx = idx.length;
+      ubuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ubuf); gl.bufferData(gl.ARRAY_BUFFER, uvA, gl.STATIC_DRAW);
+      vbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbuf); gl.bufferData(gl.ARRAY_BUFFER, posA, gl.DYNAMIC_DRAW);
+      ibuf = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      const mk = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([p, v]) => gl.texParameteri(gl.TEXTURE_2D, p, v)); return t; };
+      tFace = mk(); tOv = mk();
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      return true;
+    }
+    const upload = (t, c) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); };
+
+    function resize() {
+      const b = stage.getBoundingClientRect(); if (!b.width || !b.height) return;
+      W = b.width; H = b.height; dpr = Math.min(2.5, devicePixelRatio || 1);
+      [bg, glc, fx].forEach(c => { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
+      HH = Math.min(H * 0.56, W * 0.66 * 1.25); HW = HH * 0.8; HC = { x: W / 2, y: Math.max(HH * 0.5 + 16, H * 0.43) };
+      feat();
+    }
+    function feat() {
+      if (!boss) return;
+      const Lp = p => ({ x: (p.u - 0.5) * HW, y: (p.v - 0.5) * HH });
+      const eL = Lp(boss.eyeL), eR = Lp(boss.eyeR), m = Lp(boss.mouth);
+      F = { eL, eR, m, ed: Math.max(10, Math.hypot(eR.x - eL.x, eR.y - eL.y)) };
+    }
+    function start() {
+      if (!boss) return;
+      if (!gl && glOK) { try { glOK = initGL(); } catch (e) { console.warn(e); glOK = false; } }
+      resize();
+      if (glOK && curTex !== boss.tex) { upload(tFace, boss.tex); curTex = boss.tex; }
+      clearFace(true);
+      running = true;
+    }
+    function stop() { running = false; ptr.clear(); grabs.clear(); }
+
+    const toLocal = (x, y) => { const dx = x - (HC.x + h.x), dy = y - (HC.y + h.y), c = Math.cos(-h.a), s = Math.sin(-h.a); return { x: (c * dx - s * dy) / (1 + h.q), y: (s * dx + c * dy) / (1 - 0.9 * h.q) }; };
+    const inHead = (x, y, k) => { const l = toLocal(x, y); return (l.x / (HW / 2)) ** 2 + (l.y / (HH / 2)) ** 2 < (k || 1); };
+
+    function speak(t, dur) { speech = { t: 0, text: t, dur: dur || 2.2 }; }
+    function addMeter(n) {
+      meter = Math.min(100, meter + n);
+      $('#bs-bar').style.width = meter + '%'; $('#bs-pct').textContent = Math.round(meter) + '%';
+      if (meter >= 100 && !celebrated) {
+        celebrated = true; bsfx.win(); haptic(true); speak('OK, OK… take Friday off!', 3.5);
+        for (let i = 0; i < 140; i++) parts.push({ x: W / 2, y: H * 0.35, vx: (Math.random() - 0.5) * 700, vy: -Math.random() * 700 - 150, t: 0, life: 2.2 + Math.random(), c: ['#F06A97', '#FFC145', '#4FC3A1', '#4FA8F0', '#8C7CF8'][i % 5], r: Math.random() * 6, kind: 'conf' });
+        setTimeout(() => { meter = 0; celebrated = false; addMeter(0); }, 6000);
+      }
+    }
+    function burst(text, x, y, col) { texts.push({ text, x, y, t: 0, col: col || '#FFD23F', rot: (Math.random() - 0.5) * 0.4 }); }
+
+    function impact(x, y, dx, dy, power) {
+      const l = toLocal(x, y), c = Math.cos(-h.a), s = Math.sin(-h.a), n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n;
+      impacts.push({ x: l.x, y: l.y, nx: c * ux - s * uy, ny: s * ux + c * uy, A: power, t: 0, sig: 0.24 * HW });
+      if (impacts.length > 6) impacts.shift();
+      h.vx += ux * power * 420; h.vy += uy * power * 240;
+      const rx = x - (HC.x + h.x), ry = y - (HC.y + h.y); h.va += (rx * uy - ry * ux) / HW * power * 7;
+      h.vq += power * 7;
+      squint = Math.min(1, squint + 0.9); mOpen = Math.min(1, 0.55 + power * 0.45); brow = 0.8;
+      marks.push({ u: l.x / HW + 0.5, v: l.y / HH + 0.5, r: 0.14, i: Math.min(1, 0.35 + power * 0.4) }); if (marks.length > 6) marks.shift();
+      for (let i = 0; i < 8; i++) { const a = Math.random() * 6.28; parts.push({ x, y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, t: 0, life: 0.35, c: '#FFD23F', r: 3, kind: 'spark' }); }
+      lastHit = clock; recent.push(clock); recent = recent.filter(t => clock - t < 2.5);
+      if (recent.length >= 6 && dizzy <= 0) { dizzy = 3; speak('Whoa… everything is spinning…', 2.5); }
+      else if (Math.random() < 0.45 && (!speech || speech.t > 0.8)) speak(pick(ouch));
+      addMeter(2 + power * 3);
+    }
+    function bodyHit(x, y, power) {
+      h.vy += 120 * power; h.vq -= 2 * power; mOpen = 0.8; squint = 0.7;
+      burst('OOF!', x, y, '#FFFFFF'); bsfx.oof(); haptic(); addMeter(1.5);
+      if (Math.random() < 0.4) speak(pick(ouch));
+    }
+    function paintCream(u, v) {
+      const x = u * 256, y = v * 320, R = 44;
+      cctx.fillStyle = '#FFF6E2'; cctx.beginPath();
+      for (let k = 0; k <= 24; k++) { const a = k / 24 * 6.283, rr = R * (0.75 + Math.random() * 0.35); cctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.85); }
+      cctx.closePath(); cctx.fill();
+      for (let k = 0; k < 16; k++) {
+        const a = Math.random() * 6.28, d = Math.random() * R * 0.8, rr = R * 0.22 + Math.random() * R * 0.32, bx = x + Math.cos(a) * d, by = y + Math.sin(a) * d * 0.85;
+        const g = cctx.createRadialGradient(bx - rr * 0.3, by - rr * 0.3, 1, bx, by, rr); g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.7, '#FFF6E2'); g.addColorStop(1, '#EED9B4');
+        cctx.fillStyle = g; cctx.beginPath(); cctx.arc(bx, by, rr, 0, 7); cctx.fill();
+      }
+      cctx.fillStyle = '#FFF3DA';
+      for (let k = 0; k < 5; k++) { const dx = x + (Math.random() - 0.5) * R * 1.4, w = 5 + Math.random() * 6, len = R * (0.5 + Math.random()); cctx.beginPath(); cctx.roundRect(dx - w / 2, y, w, len, w / 2); cctx.fill(); }
+      cctx.fillStyle = '#C98B4A'; for (let k = 0; k < 7; k++) { cctx.beginPath(); cctx.arc(x + (Math.random() - 0.5) * R * 1.6, y + (Math.random() - 0.5) * R * 1.4, 2 + Math.random() * 3, 0, 7); cctx.fill(); }
+      cctx.fillStyle = '#E8403A'; cctx.beginPath(); cctx.arc(x + 6, y - 8, 6, 0, 7); cctx.fill();
+      hasCream = true; ovDirty = true;
+    }
+    function paintWater(u, v) {
+      const x = u * 256, y = v * 320;
+      wctx.clearRect(0, 0, 256, 320);
+      wctx.fillStyle = 'rgba(160,205,255,0.28)'; wctx.beginPath(); wctx.ellipse(128, 160, 128, 160, 0, 0, 7); wctx.fill();
+      for (let k = 0; k < 34; k++) {
+        const a = Math.random() * 6.28, d = Math.random() * 95, bx = x + Math.cos(a) * d, by = y + Math.sin(a) * d + Math.random() * 30, rr = 2 + Math.random() * 6;
+        wctx.fillStyle = 'rgba(120,180,250,0.55)'; wctx.beginPath(); wctx.ellipse(bx, by, rr * 0.8, rr, 0, 0, 7); wctx.fill();
+        wctx.fillStyle = 'rgba(255,255,255,0.85)'; wctx.beginPath(); wctx.arc(bx - rr * 0.25, by - rr * 0.35, rr * 0.28, 0, 7); wctx.fill();
+      }
+      wetA = 1; ovDirty = true;
+    }
+    function clearFace(silent) {
+      cctx.clearRect(0, 0, 256, 320); wctx.clearRect(0, 0, 256, 320); hasCream = false; wetA = 0; ovDirty = true; marks = [];
+      if (!silent) { sfx.squish(0.4); haptic(); speak('Thanks… I guess.'); }
+    }
+    $('#bs-wipe').addEventListener('click', () => clearFace(false));
+
+    function useProp(x, y, dx, dy, strength) {
+      const st = Math.max(0.6, Math.min(1.6, strength || 1));
+      const onHead = inHead(x, y, 1.1);
+      const onBody = !onHead && y > HC.y + h.y + HH * 0.38 && Math.abs(x - HC.x) < HW * 0.95;
+      if (prop === 'pie' || prop === 'balloon' || prop === 'ball') {
+        bsfx.whoosh();
+        sprites.push({ kind: prop, t: 0, dur: 0.22, x0: W / 2 + (Math.random() - 0.5) * 60, y0: H + 40, x, y, onHead, onBody, dx: dx || (x - W / 2), dy: dy || (y - H) });
+        return;
+      }
+      if (!onHead && !onBody) { bsfx.whoosh(); sprites.push({ kind: prop, t: 0, dur: 0.3, x, y, ang: Math.atan2(dy, dx), miss: true }); return; }
+      sprites.push({ kind: prop, t: 0, dur: 0.32, x, y, ang: Math.atan2(dy, dx) });
+      if (onBody) { bodyHit(x, y, st); return; }
+      if (prop === 'hand') { impact(x, y, dx, dy, 0.9 * st); bsfx.slap(); burst('SLAP!', x, y - 30); haptic(); }
+      else if (prop === 'chicken') { impact(x, y, dx, dy, 0.75 * st); bsfx.squeak(); burst('SQUAWK!', x, y - 30, '#FFE14D'); haptic(); }
+      else if (prop === 'bat') { impact(x, y, dx, dy, 1.35 * st); bsfx.bonk(); burst('BONK!', x, y - 30, '#FF8A3D'); haptic(true); }
+    }
+    function landThrow(sp) {
+      const { x, y } = sp;
+      if (!sp.onHead && !sp.onBody) { sprites.push({ kind: sp.kind, t: 0, dur: 0.5, x, y, fall: true }); return; }
+      if (sp.onBody) { bodyHit(x, y, 0.8); return; }
+      const l = toLocal(x, y), u = l.x / HW + 0.5, v = l.y / HH + 0.5;
+      if (sp.kind === 'pie') { impact(x, y, 0, -1, 0.5); paintCream(u, v); bsfx.splat(); burst('SPLAT!', x, y - 40, '#FFF3D6'); mOpen = 1; haptic(true); if (Math.random() < 0.6) speak('Mmph!'); }
+      else if (sp.kind === 'balloon') { impact(x, y, 0, -1, 0.6); paintWater(u, v); bsfx.splash(); burst('SPLASH!', x, y - 40, '#9AD0FF'); haptic(true); for (let i = 0; i < 26; i++) { const a = -Math.PI * Math.random(); parts.push({ x, y, vx: Math.cos(a) * 380, vy: Math.sin(a) * 420, t: 0, life: 0.7, c: 'rgba(120,180,250,.8)', r: 4, kind: 'drop' }); } }
+      else { impact(x, y, x - W / 2, y - H, 0.7); bsfx.bonk(); burst('BOING!', x, y - 40, '#FF9FC0'); haptic(); sprites.push({ kind: 'ball', t: 0, dur: 0.6, x, y, bounce: true, vx: (x < HC.x ? -1 : 1) * 300 }); }
+    }
+
+    /* input: tap = hit, swipe = slap, hold/drag = stretch */
+    const pos = e => { const b = stage.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+    stage.addEventListener('pointerdown', e => {
+      if (!running || e.target.id === 'bs-wipe') return;
+      e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (x) {}
+      const p = pos(e), now = performance.now();
+      ptr.set(e.pointerId, { x0: p.x, y0: p.y, x: p.x, y: p.y, t0: now, lt: now, vx: 0, vy: 0, st: 'pending', lastSwipe: 0, head: inHead(p.x, p.y, 1) });
+    });
+    stage.addEventListener('pointermove', e => {
+      const P = ptr.get(e.pointerId); if (!P) return;
+      const p = pos(e), now = performance.now(), dt = Math.max(1, now - P.lt) / 1000;
+      P.vx = P.vx * 0.4 + (p.x - P.x) / dt * 0.6; P.vy = P.vy * 0.4 + (p.y - P.y) / dt * 0.6; P.x = p.x; P.y = p.y; P.lt = now;
+      const sp = Math.hypot(P.vx, P.vy), moved = Math.hypot(p.x - P.x0, p.y - P.y0);
+      if ((P.st === 'pending' || P.st === 'swiped') && sp > 800 && moved > 14 && now - P.lastSwipe > 220) {
+        P.st = 'swiped'; P.lastSwipe = now; useProp(p.x, p.y, P.vx, P.vy, sp / 1400);
+      } else if (P.st === 'pending' && P.head && (moved > 16 || now - P.t0 > 230)) {
+        const l = toLocal(P.x0, P.y0); P.st = 'grab';
+        grabs.set(e.pointerId, { ax: l.x, ay: l.y, dx: 0, dy: 0, sig: 0.26 * HW });
+        sfx.squish(0.3); haptic();
+      }
+      if (P.st === 'grab') {
+        const g = grabs.get(e.pointerId), l = toLocal(p.x, p.y);
+        let dx = l.x - g.ax, dy = l.y - g.ay; const n = Math.hypot(dx, dy), cap = 0.75 * HW; if (n > cap) { dx *= cap / n; dy *= cap / n; }
+        g.dx = dx; g.dy = dy;
+        if (n > 0.5 * HW && !g.loud) { g.loud = true; sfx.creak(); haptic(); }
+        squint = Math.max(squint, Math.min(1, n / HW)); mOpen = Math.max(mOpen, Math.min(0.7, n / HW));
+      }
+    });
+    const release = e => {
+      const P = ptr.get(e.pointerId); if (!P) return; ptr.delete(e.pointerId);
+      if (P.st === 'pending') useProp(P.x, P.y, HC.x + h.x - P.x || 0.01, HC.y + h.y - P.y || 0.01, 1);
+      else if (P.st === 'grab') {
+        const g = grabs.get(e.pointerId); grabs.delete(e.pointerId);
+        if (g) { springs.push({ ...g, vdx: 0, vdy: 0 }); const n = Math.hypot(g.dx, g.dy) / HW; sfx.boing(Math.min(1, n * 1.5)); if (n > 0.2) { addMeter(1 + n * 3); h.vq -= n * 6; } }
+      }
+    };
+    stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release);
+    stage.addEventListener('touchstart', e => { if (e.target.id !== 'bs-wipe' && e.cancelable) e.preventDefault(); }, { passive: false });
+    stage.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    document.querySelectorAll('.prop').forEach(b => b.addEventListener('click', () => {
+      prop = b.dataset.prop; document.querySelectorAll('.prop').forEach(o => o.setAttribute('aria-pressed', o === b)); sfx.click(); haptic();
+    }));
+
+    function physics(dt) {
+      clock += dt;
+      const ax = (h.vx - h.pvx) / dt, ay = (h.vy - h.pvy) / dt; h.pvx = h.vx; h.pvy = h.vy;
+      h.vx += (-95 * h.x - 9 * h.vx) * dt; h.vy += (-110 * h.y - 10 * h.vy) * dt; h.x += h.vx * dt; h.y += h.vy * dt;
+      h.va += (-85 * h.a - 7 * h.va) * dt; h.a += h.va * dt;
+      h.vq += (-280 * h.q - 8 * h.vq) * dt; h.q += h.vq * dt;
+      h.vjx += (-220 * h.jx - 7 * h.vjx - ax * 0.12) * dt; h.vjy += (-220 * h.jy - 7 * h.vjy - ay * 0.12) * dt;
+      h.jx += h.vjx * dt; h.jy += h.vjy * dt;
+      h.x = Math.max(-W * 0.4, Math.min(W * 0.4, h.x)); h.y = Math.max(-H * 0.3, Math.min(H * 0.3, h.y));
+      h.a = Math.max(-0.9, Math.min(0.9, h.a)); h.q = Math.max(-0.35, Math.min(0.35, h.q));
+      h.jx = Math.max(-0.12 * HW, Math.min(0.12 * HW, h.jx)); h.jy = Math.max(-0.12 * HW, Math.min(0.12 * HW, h.jy));
+      if (dizzy > 0) { dizzy -= dt; h.a += Math.sin(clock * 5) * 0.25 * dt; h.x += Math.cos(clock * 5) * 20 * dt; }
+      impacts.forEach(I => I.t += dt); impacts = impacts.filter(I => I.t < 1.4);
+      springs.forEach(g => { g.vdx += (-170 * g.dx - 7 * g.vdx) * dt; g.vdy += (-170 * g.dy - 7 * g.vdy) * dt; g.dx += g.vdx * dt; g.dy += g.vdy * dt; });
+      springs = springs.filter(g => Math.abs(g.dx) + Math.abs(g.dy) + Math.abs(g.vdx) * 0.05 + Math.abs(g.vdy) * 0.05 > 0.3);
+      marks.forEach(m => m.i -= dt / 7); marks = marks.filter(m => m.i > 0);
+      squint = Math.max(0, squint - dt * (grabs.size ? 0.3 : 1.3));
+      brow += (0 - brow) * Math.min(1, dt * 1.5);
+      blinkT -= dt; if (blinkT < 0) { blink = 1; blinkT = 2.5 + Math.random() * 3; } blink = Math.max(0, blink - dt * 7);
+      if (speech) { speech.t += dt; if (speech.t > speech.dur) speech = null; }
+      const talk = speech ? 0.12 + 0.16 * Math.abs(Math.sin(clock * 13)) : 0;
+      mOpen = Math.max(talk, mOpen - dt * (grabs.size ? 0.2 : 1.6));
+      idleT -= dt; if (idleT < 0) { idleT = 7 + Math.random() * 5; if (clock - lastHit > 4 && !speech) speak(pick(idle)); }
+      if (wetA > 0) { wetA = Math.max(0, wetA - dt / 8); ovDirty = true; if (wetA === 0) wctx.clearRect(0, 0, 256, 320); }
+      sprites.forEach(s => s.t += dt);
+      sprites.filter(s => s.y0 !== undefined && !s.landed && s.t >= s.dur).forEach(s => { s.landed = true; landThrow(s); });
+      sprites = sprites.filter(s => s.t < (s.y0 !== undefined ? s.dur : s.dur));
+      texts.forEach(t => t.t += dt); texts = texts.filter(t => t.t < 0.9);
+      parts.forEach(p => { p.t += dt; p.vy += (p.kind === 'conf' ? 600 : 900) * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind === 'conf') p.vx *= 0.99; });
+      parts = parts.filter(p => p.t < p.life);
+      const wipe = $('#bs-wipe'), need = hasCream || wetA > 0.05; if (wipe.hidden === need) wipe.hidden = !need;
+    }
+
+    function deform() {
+      const c = Math.cos(h.a), s = Math.sin(h.a), sx = 1 + h.q, sy = 1 - 0.9 * h.q + Math.sin(clock * 1.6) * 0.006;
+      const cx = HC.x + h.x, cy = HC.y + h.y, ed = F.ed, eyes = [F.eL, F.eR], close = Math.max(squint * 0.85, blink);
+      const imps = impacts.map(I => ({ x: I.x, y: I.y, nx: I.nx * HW * 0.16, ny: I.ny * HW * 0.16, A: I.A * Math.exp(-I.t * 4.5) * Math.cos(I.t * 21), Pn: I.A * Math.exp(-I.t * 5.5) * Math.cos(I.t * 15 + 0.6) * 0.35, s2: 2 * I.sig * I.sig }));
+      const grs = [...grabs.values(), ...springs].map(g => ({ x: g.ax, y: g.ay, dx: g.dx, dy: g.dy, s2: 2 * g.sig * g.sig }));
+      for (let k = 0, n = 0; k < NV; k++, n += 2) {
+        const u = uvA[n], v = uvA[n + 1], x = (u - 0.5) * HW, y = (v - 0.5) * HH; let dx = 0, dy = 0;
+        for (const I of imps) { const ex = x - I.x, ey = y - I.y, g = Math.exp(-(ex * ex + ey * ey) / I.s2); dx += (I.nx * I.A - ex * I.Pn) * g; dy += (I.ny * I.A - ey * I.Pn) * g; }
+        for (const G of grs) { const ex = x - G.x, ey = y - G.y, g = Math.exp(-(ex * ex + ey * ey) / G.s2); dx += G.dx * g; dy += G.dy * g; }
+        if (v > 0.45) { const w = Math.pow((v - 0.45) / 0.55, 1.6); dx += h.jx * w; dy += h.jy * w; }
+        for (const E of eyes) {
+          const ex = (x - E.x) / (0.42 * ed), ey = (y - E.y) / (0.3 * ed), g = Math.exp(-(ex * ex + ey * ey)); dy += (E.y - y) * close * 0.7 * g;
+          const bx = (x - E.x) / (0.42 * ed), by = (y - (E.y - 0.34 * ed)) / (0.2 * ed), gb = Math.exp(-(bx * bx + by * by)); dy += brow * 0.1 * ed * gb;
+        }
+        const mx = (x - F.m.x) / (0.6 * ed), gx = Math.exp(-mx * mx);
+        if (gx > 0.01 && mOpen > 0.005) {
+          const t = (y - (F.m.y - 0.03 * ed)) / (0.12 * ed), sm = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), below = y - F.m.y;
+          const fall = below > 0.95 * ed ? Math.exp(-(((below - 0.95 * ed) / (0.45 * ed)) ** 2)) : 1;
+          dy += mOpen * 0.4 * ed * gx * sm * fall;
+          const tu = (F.m.y - y) / (0.28 * ed); if (tu > 0 && tu < 1) dy -= mOpen * 0.05 * ed * gx * (1 - tu);
+        }
+        const X = (x + dx) * sx, Y = (y + dy) * sy;
+        posA[n] = (cx + c * X - s * Y) * dpr; posA[n + 1] = (cy + s * X + c * Y) * dpr;
+      }
+    }
+
+    function drawGL() {
+      gl.viewport(0, 0, glc.width, glc.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      if (ovDirty) { octx.clearRect(0, 0, 256, 320); octx.globalAlpha = wetA; octx.drawImage(water, 0, 0); octx.globalAlpha = 1; octx.drawImage(cream, 0, 0); upload(tOv, ov); ovDirty = false; }
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, posA); gl.enableVertexAttribArray(L.aP); gl.vertexAttribPointer(L.aP, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, ubuf); gl.enableVertexAttribArray(L.aU); gl.vertexAttribPointer(L.aU, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tFace); gl.uniform1i(L.uT, 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tOv); gl.uniform1i(L.uO, 1);
+      gl.uniform2f(L.uR, glc.width, glc.height);
+      const ed = F.ed;
+      gl.uniform4f(L.uM, boss.mouth.u, boss.mouth.v + 0.03 * ed / HH, 0.36 * ed / HW, 0.075 * ed / HH);
+      gl.uniform1f(L.uOpen, Math.min(1, mOpen * 1.4));
+      gl.uniform4f(L.uE1, boss.eyeL.u, boss.eyeL.v, 0.26 * ed / HW, 0.16 * ed / HH);
+      gl.uniform4f(L.uE2, boss.eyeR.u, boss.eyeR.v, 0.26 * ed / HW, 0.16 * ed / HH);
+      gl.uniform1f(L.uB, Math.max(blink, squint * 0.85));
+      gl.uniform3f(L.uS, boss.skin[0], boss.skin[1], boss.skin[2]);
+      const K = new Float32Array(24); marks.slice(-6).forEach((m, i) => K.set([m.u, m.v, m.r, Math.max(0, m.i)], i * 4)); gl.uniform4fv(L.uK, K);
+      gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
+    }
+    function drawHead2D() { // fallback without WebGL: rigid head with squash
+      const x = fctx; x.save(); x.translate(HC.x + h.x, HC.y + h.y); x.rotate(h.a); x.scale(1 + h.q, 1 - 0.9 * h.q);
+      x.beginPath(); x.ellipse(0, 0, HW / 2, HH / 2, 0, 0, 7); x.clip(); x.drawImage(boss.tex, -HW / 2, -HH / 2, HW, HH); x.drawImage(ov, -HW / 2, -HH / 2, HW, HH); x.restore();
+    }
+
+    function drawBG() {
+      const x = bctx; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      x.fillStyle = '#E9EEF5'; x.fillRect(0, 0, W, H);
+      const wx = W * 0.07, wy = H * 0.05, ww = W * 0.3, wh = H * 0.24;
+      x.fillStyle = '#fff'; x.fillRect(wx - 6, wy - 6, ww + 12, wh + 12); x.fillStyle = '#CFE6FF'; x.fillRect(wx, wy, ww, wh);
+      x.fillStyle = '#A9C1DE'; [[0.05, 0.45], [0.25, 0.3], [0.45, 0.55], [0.68, 0.38], [0.85, 0.5]].forEach(([a, b]) => x.fillRect(wx + ww * a, wy + wh * b, ww * 0.16, wh * (1 - b)));
+      x.fillStyle = '#fff'; x.fillRect(wx + ww / 2 - 3, wy, 6, wh);
+      x.fillStyle = '#7FB77E'; x.beginPath(); x.ellipse(W * 0.88, H * 0.62, W * 0.07, H * 0.12, 0, 0, 7); x.fill();
+      x.fillStyle = '#C98B4A'; x.fillRect(W * 0.84, H * 0.7, W * 0.08, H * 0.1);
+      x.fillStyle = '#D9DFEA'; x.fillRect(0, H * 0.8, W, H * 0.2);
+      // body
+      const bx = HC.x + h.x * 0.35, by = HC.y + HH * 0.42 + h.y * 0.3, sw = HW * 1.05;
+      x.save(); x.translate(bx, H + 20); x.rotate(h.a * 0.18 + h.x * 0.0006); x.translate(-bx, -(H + 20));
+      x.fillStyle = 'rgb(' + boss.skin.map(v => Math.round(v * 235)).join(',') + ')'; x.fillRect(bx - HW * 0.16, by - HH * 0.12, HW * 0.32, HH * 0.3);
+      x.fillStyle = '#2D3A5C'; x.beginPath(); x.moveTo(bx - sw, H + 30); x.lineTo(bx - sw * 0.92, by + HH * 0.3);
+      x.quadraticCurveTo(bx - sw * 0.85, by + HH * 0.12, bx - HW * 0.25, by + HH * 0.08); x.lineTo(bx + HW * 0.25, by + HH * 0.08);
+      x.quadraticCurveTo(bx + sw * 0.85, by + HH * 0.12, bx + sw * 0.92, by + HH * 0.3); x.lineTo(bx + sw, H + 30); x.closePath(); x.fill();
+      x.fillStyle = '#fff'; x.beginPath(); x.moveTo(bx - HW * 0.25, by + HH * 0.08); x.lineTo(bx + HW * 0.25, by + HH * 0.08); x.lineTo(bx, by + HH * 0.62); x.closePath(); x.fill();
+      x.fillStyle = '#C8323C'; x.beginPath(); x.moveTo(bx - HW * 0.06, by + HH * 0.1); x.lineTo(bx + HW * 0.06, by + HH * 0.1); x.lineTo(bx + HW * 0.04, by + HH * 0.17);
+      x.lineTo(bx + HW * 0.08, by + HH * 0.62); x.lineTo(bx, by + HH * 0.72); x.lineTo(bx - HW * 0.08, by + HH * 0.62); x.lineTo(bx - HW * 0.04, by + HH * 0.17); x.closePath(); x.fill();
+      x.strokeStyle = '#1F2843'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx - HW * 0.25, by + HH * 0.08); x.lineTo(bx - HW * 0.05, by + HH * 0.7); x.moveTo(bx + HW * 0.25, by + HH * 0.08); x.lineTo(bx + HW * 0.05, by + HH * 0.7); x.stroke();
+      x.restore();
+      x.fillStyle = 'rgba(30,34,51,0.12)'; x.beginPath(); x.ellipse(HC.x + h.x, HC.y + h.y + HH * 0.47, HW * 0.36, HH * 0.06, 0, 0, 7); x.fill();
+    }
+
+    function drawProp(x, kind, s) {
+      x.lineWidth = 3; x.strokeStyle = '#1E2233'; x.lineJoin = 'round';
+      if (kind === 'hand') {
+        x.fillStyle = '#fff'; x.beginPath(); x.roundRect(-26 * s, -22 * s, 44 * s, 48 * s, 16 * s); x.fill(); x.stroke();
+        x.beginPath(); x.ellipse(-28 * s, 2 * s, 9 * s, 16 * s, -0.5, 0, 7); x.fill(); x.stroke();
+        x.fillStyle = '#E9EEF5'; x.beginPath(); x.roundRect(-20 * s, 24 * s, 32 * s, 16 * s, 6 * s); x.fill(); x.stroke();
+      } else if (kind === 'chicken') {
+        x.fillStyle = '#FFE14D'; x.beginPath(); x.ellipse(0, 40 * s, 14 * s, 44 * s, 0, 0, 7); x.fill(); x.stroke();
+        x.beginPath(); x.arc(0, -8 * s, 15 * s, 0, 7); x.fill(); x.stroke();
+        x.fillStyle = '#E8403A'; x.beginPath(); x.moveTo(-8 * s, -20 * s); x.lineTo(-3 * s, -32 * s); x.lineTo(2 * s, -22 * s); x.lineTo(8 * s, -30 * s); x.lineTo(9 * s, -18 * s); x.fill();
+        x.fillStyle = '#FF8A3D'; x.beginPath(); x.moveTo(12 * s, -10 * s); x.lineTo(26 * s, -6 * s); x.lineTo(12 * s, -2 * s); x.fill();
+        x.fillStyle = '#1E2233'; x.beginPath(); x.arc(4 * s, -12 * s, 2.5 * s, 0, 7); x.fill();
+      } else if (kind === 'bat') {
+        x.fillStyle = '#FF8A3D'; x.beginPath(); x.moveTo(-7 * s, 90 * s); x.lineTo(7 * s, 90 * s); x.lineTo(16 * s, -10 * s); x.quadraticCurveTo(16 * s, -34 * s, 0, -34 * s); x.quadraticCurveTo(-16 * s, -34 * s, -16 * s, -10 * s); x.closePath(); x.fill(); x.stroke();
+        x.fillStyle = '#1E2233'; x.fillRect(-8 * s, 66 * s, 16 * s, 24 * s);
+      } else if (kind === 'pie') {
+        x.fillStyle = '#C98B4A'; x.beginPath(); x.ellipse(0, 6 * s, 32 * s, 12 * s, 0, 0, 7); x.fill(); x.stroke();
+        x.fillStyle = '#FFF3D6'; x.beginPath(); x.ellipse(0, 0, 30 * s, 12 * s, 0, 0, 7); x.fill(); x.stroke();
+        x.fillStyle = '#E8403A'; x.beginPath(); x.arc(0, -6 * s, 5 * s, 0, 7); x.fill();
+      } else if (kind === 'balloon') {
+        x.fillStyle = '#5FA8F0'; x.beginPath(); x.ellipse(0, 0, 22 * s, 26 * s, 0, 0, 7); x.fill(); x.stroke();
+        x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.ellipse(-8 * s, -9 * s, 5 * s, 8 * s, 0, 0, 7); x.fill();
+      } else {
+        x.fillStyle = '#F06A97'; x.beginPath(); x.arc(0, 0, 22 * s, 0, 7); x.fill(); x.stroke();
+        x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.ellipse(-7 * s, -8 * s, 6 * s, 4 * s, 0, 0, 7); x.fill();
+      }
+    }
+    function star(x, cx, cy, r) { x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); x.stroke(); }
+
+    function drawFX() {
+      const x = fctx; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+      if (!glOK) drawHead2D();
+      if (dizzy > 0) {
+        x.fillStyle = '#FFD23F'; x.strokeStyle = '#1E2233'; x.lineWidth = 2;
+        for (let i = 0; i < 5; i++) { const a = clock * 4 + i * 1.256; star(x, HC.x + h.x + Math.cos(a) * HW * 0.45, HC.y + h.y - HH * 0.5 + Math.sin(a) * 14, 10); }
+      }
+      for (const s of sprites) {
+        x.save(); const k = Math.min(1, s.t / s.dur);
+        if (s.y0 !== undefined) { // thrown
+          const px = s.x0 + (s.x - s.x0) * k, py = s.y0 + (s.y - s.y0) * k - Math.sin(k * Math.PI) * 60;
+          x.translate(px, py); x.rotate(k * 6); drawProp(x, s.kind, 1.5 - 0.5 * k);
+        } else if (s.fall) { x.globalAlpha = 1 - k; x.translate(s.x, s.y + k * k * 300); drawProp(x, s.kind, 1); }
+        else if (s.bounce) { x.globalAlpha = 1 - k; x.translate(s.x + s.vx * s.t, s.y - 200 * s.t + 600 * s.t * s.t); drawProp(x, 'ball', 0.9); }
+        else { // swing
+          const sw = k < 0.35 ? -1.3 + (k / 0.35) * 1.3 : 0, out = k > 0.6 ? (k - 0.6) / 0.4 : 0;
+          x.globalAlpha = 1 - out; x.translate(s.x, s.y); x.rotate((s.ang || 0) - Math.PI / 2 + sw); x.translate(0, -30 - out * 30); drawProp(x, s.kind, 1);
+        }
+        x.restore();
+      }
+      for (const p of parts) {
+        x.globalAlpha = Math.max(0, 1 - p.t / p.life); x.fillStyle = p.c;
+        if (p.kind === 'conf') { x.save(); x.translate(p.x, p.y); x.rotate(p.t * 8 + p.r); x.fillRect(-4, -2, 8, 4); x.restore(); }
+        else { x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }
+      }
+      x.globalAlpha = 1;
+      for (const t of texts) {
+        const k = t.t, sc = k < 0.12 ? 0.4 + k / 0.12 * 0.8 : k < 0.2 ? 1.2 - (k - 0.12) / 0.08 * 0.2 : 1;
+        x.save(); x.globalAlpha = k > 0.6 ? 1 - (k - 0.6) / 0.3 : 1; x.translate(t.x, t.y - k * 40); x.rotate(t.rot); x.scale(sc, sc);
+        x.font = 'italic 900 34px ui-rounded, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.lineWidth = 7; x.strokeStyle = '#1E2233'; x.strokeText(t.text, 0, 0); x.fillStyle = t.col; x.fillText(t.text, 0, 0); x.restore();
+      }
+      if (speech) {
+        x.font = '800 16px ui-rounded, system-ui, sans-serif';
+        const words = speech.text.split(' '), lines = []; let ln = '';
+        for (const w of words) { const t = ln ? ln + ' ' + w : w; if (x.measureText(t).width > 170 && ln) { lines.push(ln); ln = w; } else ln = t; }
+        lines.push(ln);
+        const bw = Math.max(...lines.map(l => x.measureText(l).width)) + 28, bh = lines.length * 20 + 18;
+        let bx = HC.x + h.x + HW * 0.28, by = HC.y + h.y - HH * 0.6 - bh;
+        bx = Math.max(8, Math.min(W - bw - 8, bx)); by = Math.max(8, by);
+        const a = Math.min(1, speech.t * 6, (speech.dur - speech.t) * 4);
+        x.globalAlpha = a; x.fillStyle = '#fff'; x.strokeStyle = '#1E2233'; x.lineWidth = 2.5;
+        x.beginPath(); x.roundRect(bx, by, bw, bh, 16); x.fill(); x.stroke();
+        x.beginPath(); x.moveTo(bx + 22, by + bh - 1); x.lineTo(bx + 14, by + bh + 16); x.lineTo(bx + 38, by + bh - 1); x.closePath(); x.fill(); x.stroke();
+        x.fillStyle = '#fff'; x.fillRect(bx + 20, by + bh - 4, 20, 5);
+        x.fillStyle = '#1E2233'; x.textAlign = 'left'; x.textBaseline = 'top'; lines.forEach((l, i) => x.fillText(l, bx + 14, by + 10 + i * 20));
+        x.globalAlpha = 1;
+      }
+    }
+
+    function tick(dt) {
+      if (!running || !boss || !W) return;
+      const n = Math.max(1, Math.ceil(dt / (1 / 120))), hdt = dt / n;
+      for (let i = 0; i < n; i++) physics(hdt);
+      drawBG();
+      if (glOK) { deform(); drawGL(); } else ovDirty = false;
+      drawFX();
+    }
+    return { start, stop, tick, resize };
+  })();
+
+  screens.boss = {
+    show() { if (boss) showView('game'); else loadBoss().then(b => { if (b && !boss) boss = b; showView(boss ? 'game' : 'intro'); }); },
+    hide() { game.stop(); },
+    tick(dt) { if (mode === 'game') game.tick(dt); },
+    layout() { if (mode === 'setup') setup.resize(); if (mode === 'game') game.resize(); }
   };
 })();
 
