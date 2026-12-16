@@ -45,13 +45,15 @@
   }
   async function analyze(src) {
     try {
-      const H = await Promise.race([loadHuman(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 40000))]);
+      let H;
+      try { H = await Promise.race([loadHuman(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 90000))]); }
+      catch (e) { return { fail: String(e && e.message || e).indexOf('timeout') >= 0 ? 'the face models took too long to download' : 'the face models could not start on this device (' + (e && e.message || e) + ')' }; }
       const r = await H.detect(src), f = r.face && r.face[0];
-      if (!f || !f.mesh || f.mesh.length < 468) return null;
+      if (!f || !f.mesh || f.mesh.length < 468) return { fail: 'no face was found in this photo' };
       let seg = null;
       try { const t = await H.segmentation(src); if (t) { const d = await t.data(); seg = { h: t.shape[0], w: t.shape[1], d }; t.dispose(); } } catch (e) { console.warn('segmentation', e); }
       return { mesh: f.mesh.map(p => ({ x: p[0], y: p[1], z: p[2] })), seg, tris: H.faceTriangulation };
-    } catch (e) { console.warn('Face mapping unavailable:', e); return null; }
+    } catch (e) { console.warn('Face mapping unavailable:', e); return { fail: 'face mapping failed (' + (e && e.message || e) + ')' }; }
   }
 
   /* ---------- building the puppet ---------- */
@@ -291,11 +293,12 @@
       const my = ++token, res = await analyze(src);
       if (my !== token || mode !== 'setup') return;
       useBtn.disabled = false;
-      if (res) {
+      let why = res && res.fail;
+      if (res && !res.fail) {
         try { built = buildFromMesh(src, res); placeFromMesh(res.mesh); setMode('auto'); st.textContent = 'Face mapped in 3D, head and hair cut out. Tap Use this face.'; return; }
-        catch (e) { console.warn(e); }
+        catch (e) { console.warn(e); why = 'building the 3D head failed (' + (e && e.message || e) + ')'; }
       }
-      setMode('manual'); st.textContent = 'Could not map this face automatically. Fit it in the oval (drag, pinch) and drag the dots onto the eyes and mouth.';
+      setMode('manual'); st.textContent = '3D mapping did not work: ' + (why || 'unknown reason') + '. You can still use the basic oval version: fit the face in the oval and drag the dots onto the eyes and mouth.';
     }
     function draw() {
       if (!W) return;
